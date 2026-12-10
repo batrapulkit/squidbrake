@@ -5,8 +5,8 @@
 class Squidbrake < Formula
   desc "Change control for AI agents: agents propose, people approve"
   homepage "https://squidbrake.com"
-  url "https://files.pythonhosted.org/packages/b8/ae/8065ac20c32cb7b60f93112899a0cffd2841318a37016dc92214d9d3f38c/squidbrake-0.14.29.tar.gz"
-  sha256 "b7fb1f8141c13824bd7f1cdca22f69f8c98a89b996479d49ec5ab9d3abf19806"
+  url "https://files.pythonhosted.org/packages/91/55/ac5f7523c26c0d4680d44a10e68f69735deb690ba6468143ab17516d5e5d/squidbrake-0.14.32.tar.gz"
+  sha256 "0c91bb50c54d3c9631748af8ee8e9cdf409b7055996d8fc7fe91e160224a8b39"
   license "Apache-2.0"
 
   depends_on "python@3.12"

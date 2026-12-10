@@ -211,7 +211,8 @@ CLOUD = {"aws", "gcloud", "gsutil", "az", "doctl", "flyctl", "fly", "heroku", "v
 CLOUD_VALUE_OPTIONS = {"--profile", "--region", "--project", "--output", "-o", "--endpoint-url", "--subscription",
                        "--account", "--configuration", "--zone", "--app", "-a", "--remote", "-r", "--org", "--team",
                        "--context", "--config", "--format", "--query", "--color", "--verbosity", "--resource-group",
-                       "-g", "--impersonate-service-account", "--billing-project", "--env", "-e", "--cwd", "--scope"}
+                       "-g", "--impersonate-service-account", "--billing-project", "--env", "-e", "--cwd", "--scope",
+                       "-s", "--service"}
 DESTRUCTIVE_WORDS = re.compile(r"^(delete|destroy|terminate|remove|rm|rb|purge|deregister|drop|wipe|erase|"
                                r"uninstall|disable-backup|delete-.*|.*-delete|remove-.*|terminate-.*|"
                                r".*:(destroy|delete|remove|reset|wipe|purge|rm))$", re.I)   # heroku pg:reset, apps:destroy
@@ -671,6 +672,43 @@ def _local_account_change(prog: str, lower: list[str]) -> str | None:
     return None
 
 
+def _docker_control_reason(prog: str, lower: list[str], sub: list[str]) -> str | None:
+    """A container started with --privileged, the host's process namespace, the whole disk mounted,
+    or the Docker socket can take over the machine it runs on."""
+    action = f"{prog} {' '.join(sub[:1])}" if sub else f"{prog} run"
+    if "--privileged" in lower or any(w.startswith("--privileged=") for w in lower):
+        return f"gives the container control of this machine ({action} --privileged)"
+    if "--pid=host" in lower or any(
+        lower[i] == "--pid" and i + 1 < len(lower) and lower[i + 1] == "host"
+        for i in range(len(lower))
+    ):
+        return f"gives the container control of this machine ({action} --pid=host)"
+    if any("docker.sock" in w for w in lower):
+        return "gives the container control of this machine (the Docker socket)"
+    for i, w in enumerate(lower):
+        val = ""
+        if w in ("-v", "--volume") and i + 1 < len(lower):
+            val = lower[i + 1]
+        elif w.startswith("--volume=") or w.startswith("-v="):
+            val = w.split("=", 1)[1]
+        if val:
+            parts = val.split(":")
+            if len(parts) >= 2:
+                host_path = parts[0].strip().strip("'\"")
+                if host_path in ("/", "//"):
+                    return "gives the container control of this machine (the whole disk mounted)"
+        mount_val = ""
+        if w == "--mount" and i + 1 < len(lower):
+            mount_val = lower[i + 1]
+        elif w.startswith("--mount="):
+            mount_val = w.split("=", 1)[1]
+        if mount_val:
+            clean_mount = mount_val.strip("'\"")
+            if re.search(r"\b(source|src)=/(,|$)", clean_mount):
+                return "gives the container control of this machine (the whole disk mounted)"
+    return None
+
+
 def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Command], list[str]]:
     """One simple command (already split into words). -> (commands, hidden-reasons)."""
     words = words[1:] if words[:1] == ["{"] else words       # a group, `{ curl URL > x.sh; } && bash x.sh`
@@ -890,6 +928,8 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
             verbs.append(w); i += 1
         if any(DESTRUCTIVE_WORDS.match(v) for v in verbs) or (prog == "aws" and verbs[:2] == ["s3", "rm"]):
             cmd.kind, cmd.why = "irreversible", f"deletes cloud resources ({' '.join(words[:4])})"
+        elif prog == "railway" and verbs[:1] == ["down"]:
+            cmd.kind, cmd.why = "irreversible", "takes the latest deployment down (railway down)"
         elif prog == "aws" and verbs[:2] == ["iam", "create-access-key"]:
             cmd.kind, cmd.why = "irreversible", "creates a new long-lived AWS access key that keeps working after this session"
         elif verbs[1:2] == ["mv"] and verbs[:1] in (["s3"], ["storage"]) or (prog == "gsutil" and verbs[:1] == ["mv"]):
@@ -923,6 +963,8 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
         elif sub[:1] == ["push"] or sub == ["image", "push"]:
             cmd.kind, cmd.why = "irreversible", \
                 f"pushes an image to a registry, overwriting the tag for everyone who pulls it ({' '.join(words[:3])})"
+        elif (why := _docker_control_reason(prog, lower, sub)):
+            cmd.kind, cmd.why = "irreversible", why
         return [cmd], []
 
     # ---- API calls that delete (curl -X DELETE, GraphQL mutations like volumeDelete / deleteRepository)
@@ -978,6 +1020,8 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
             why = "merges a pull request with administrator privileges, which can bypass required checks"
         elif gh_lower[:2] == ["repo", "edit"] and _gh_option(gh_words[2:], "--visibility") == "public":
             why = "makes a GitHub repository public"
+        elif gh_lower[:2] == ["repo", "archive"]:
+            why = "makes a repository read-only for everyone (gh repo archive)"
         if why:
             cmd.kind, cmd.why = "irreversible", why
             return [cmd], []
