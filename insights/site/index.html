@@ -691,6 +691,7 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
 <script src="/assets/touch.js"></script>
 
 
+<link rel="stylesheet" href="/assets/report.css">
 <link rel="stylesheet" href="/assets/footer.css">
 </head>
 <body>
@@ -703,15 +704,8 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
   <div class="wrap">
     <a class="brand" href="#scrolly" aria-label="Squidbrake, back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sb-mark"/></svg>Squidbrake</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#incidents">Incidents</a>
-      <a href="#product">Product</a>
-      <a href="#how">How it works</a>
-      <a href="/docs">Docs</a>
-      <a href="security">Security</a>
-      <a href="pricing">Pricing</a><a href="about">About</a>
-      
-      <a href="#demo" data-demo>Book a demo</a>
-      <a class="btn" href="/signup">Try now</a>
+      <a href="#how">How it works</a><a href="/docs">Docs</a><a href="/pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="/about">About</a>
+      <a class="btn" href="#demo" data-demo>Book a demo</a>
     </nav>
   </div>
 </div>
@@ -736,16 +730,9 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
         squidbrake
       </a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#incidents">Incidents</a>
-        <a href="#product">Product</a>
-        <a href="#how">How it works</a>
-        <a href="/docs">Docs</a>
-        <a href="security">Security</a>
-        <a href="pricing">Pricing</a><a href="about">About</a>
-        
-        <a href="#demo" data-demo>Book a demo</a>
-      <a class="btn" href="/signup">Try now</a>
-      </nav>
+      <a href="#how">How it works</a><a href="/docs">Docs</a><a href="/pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="/about">About</a>
+      <a class="btn" href="#demo" data-demo>Book a demo</a>
+    </nav>
     </header>
     <main id="top" class="hero-copy">
       <div class="hero-main"><p class="eyebrow"><a class="ef" href="https://www.joinef.com" target="_blank" rel="noopener"><img src="assets/ef-mark.png" alt="" width="22" height="22">Backed by Entrepreneurs First</a><span class="oss">Change control for AI agents</span></p>
@@ -850,6 +837,33 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
     <div class="inc-run">
       <span class="cmd"><code id="runCmd">python incidents/replay.py</code><button type="button" id="runCopy" aria-label="Copy the command"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg><span>Copy</span></button></span>
       <p>Clone the repo and run it yourself. The same scenarios run as tests on every change. <a class="link" href="benchmark">Read the full benchmark</a></p>
+    </div>
+  </section>
+
+  <section id="report" class="section-rule" aria-labelledby="report-title">
+    <div class="rep">
+      <div class="rep-copy">
+        <p class="kicker">Agent Security Audit</p>
+        <h2 id="report-title">What could your agents break?</h2>
+        <p>We check what your agent can reach and what could go wrong. Then we write down what to fix first.</p>
+        <ul class="rep-list">
+          <li>Your top risks, ranked by what they would cost you</li>
+          <li>A fix for each one, in plain words</li>
+          <li>Two pages you can forward to your boss or a customer</li>
+        </ul>
+        <div class="rep-btns"><a class="btn primary plausible-event-name=Get+report" href="/agent-security-audit">Get your report</a><a class="btn ghost" href="/sample-agent-risk-report">See a sample</a></div>
+        <p class="rep-fine">From $750 for one agent. Ready 3 working days after setup. It starts with a free 20-minute call.</p>
+      </div>
+      <div class="sheet-wrap"><a class="sheet" href="/sample-agent-risk-report" aria-label="Read the sample report">
+        <span class="s-top"><span>Agent Risk Check</span><b>Sample</b></span>
+        <span class="s-title">Loan support agent</span>
+        <span class="s-sub">Top 5 risks, ranked by what they would cost. A fictional company.</span>
+        <span class="s-risk"><i>High</i><span>An email can change where a loan is paid out<small>Fix: finance approves every payout account change</small></span></span>
+        <span class="s-risk"><i>High</i><span>Refunds have no limit<small>Fix: stop after 10 in an hour</small></span></span>
+        <span class="s-risk"><i>High</i><span>The agent can delete the production database<small>Fix: remove that login</small></span></span>
+        <span class="s-risk"><i class="med">Medium</i><span>Customer details can be emailed to anyone<small>Fix: hold emails to unknown addresses</small></span></span>
+        <span class="s-more">Read the full sample</span>
+      </a></div>
     </div>
   </section>
 
@@ -1096,7 +1110,7 @@ plan/ ~/). Don't try to work around it.</span></pre>
   <footer class="sf">
     <div class="sf-about"><a class="brand" href="/" aria-label="Squidbrake home"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M16 30V21.5C16 12.4 23.2 5 32 5C40.8 5 48 12.4 48 21.5V30Z"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M23 34V48.2C23 51.4 21.7 53.9 19.6 55.8"/><path d="M32 34V44.6"/><path d="M41 34V48.2C41 51.4 42.3 53.9 44.4 55.8"/></g><circle fill="currentColor" cx="32" cy="52.6" r="2.9"/><rect fill="#F2622E" x="11" y="24.5" width="42" height="11" rx="5.5"/><circle fill="#2FD574" cx="41.2" cy="30" r="2.5"/></svg>Squidbrake</a><p>Squidbrake is open-source change control for AI agents. Routine actions by Claude Code, Cursor, Codex and MCP tools run on their own, risky changes wait for a person, and catastrophic ones are blocked. Every decision lands in a tamper-evident audit log.</p><a class="ph-badge" href="https://www.producthunt.com/products/squidbrake?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-squidbrake" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1275992&amp;theme=dark&amp;t=1791704247916"><img alt="Squidbrake - Change control for AI agents: sign-off, undo and a record | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1275992&amp;theme=light&amp;t=1791704247916"></picture></a></div>
     <div class="sf-grid">
-      <nav class="sf-col" aria-label="Product"><p class="sf-h">Product</p><ul><li><a href="/#how">How it works</a></li><li><a href="/docs">Quickstart and docs</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/security">Security and compliance</a></li><li><a href="/benchmark">Benchmark: 16 real incidents</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/signup">Try Squidbrake</a></li></ul></nav>
+      <nav class="sf-col" aria-label="Product"><p class="sf-h">Product</p><ul><li><a href="/#how">How it works</a></li><li><a href="/docs">Quickstart and docs</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/agent-security-audit">Agent Security Audit</a></li><li><a href="/security">Security and compliance</a></li><li><a href="/benchmark">Benchmark: 16 real incidents</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/signup">Try Squidbrake</a></li></ul></nav>
       <nav class="sf-col" aria-label="Guides"><p class="sf-h">Guides</p><ul><li><a href="/blog/ai-agent-governance-framework">AI agent governance</a></li><li><a href="/blog/least-privilege-ai-agents">Least privilege for AI agents</a></li><li><a href="/blog/ai-agent-audit-trail">AI agent audit trail</a></li><li><a href="/blog/ai-agent-kill-switch">AI agent kill switch</a></li><li><a href="/blog/human-in-the-loop-approval-for-ai-agents">Human-in-the-loop approval</a></li><li><a href="/blog/ai-agent-guardrails">AI agent guardrails</a></li><li><a href="/blog/prompt-injection-ai-agents">Prompt injection in AI agents</a></li></ul></nav>
       <nav class="sf-col" aria-label="Coding agents"><p class="sf-h">Coding agents</p><ul><li><a href="/blog/claude-code-enterprise-security">Claude Code for teams</a></li><li><a href="/blog/claude-code-dangerously-skip-permissions">Claude Code skip-permissions</a></li><li><a href="/blog/yolo-mode-claude-code-cursor-codex">YOLO mode: Claude Code, Cursor, Codex</a></li><li><a href="/blog/claude-code-deleted-my-files">Claude Code deleted my files</a></li><li><a href="/blog/ai-agent-git-force-push">Stop agents force-pushing</a></li><li><a href="/blog/ai-coding-agent-policy-template">AI coding agent policy template</a></li><li><a href="/blog/vibe-coding-security-checklist">Vibe coding security</a></li></ul></nav>
       <nav class="sf-col" aria-label="Compliance"><p class="sf-h">Compliance</p><ul><li><a href="/blog/soc-2-ai-agents">SOC 2 for AI agents</a></li><li><a href="/blog/eu-ai-act-article-14-human-oversight-ai-agents">EU AI Act Article 14</a></li><li><a href="/blog/owasp-top-10-agentic-applications">OWASP Top 10 for agents</a></li><li><a href="/blog/mcp-security-checklist">MCP security checklist</a></li><li><a href="/blog/ai-agent-deleted-production-database">AI agent deleted a prod database</a></li><li><a href="/blog/squidbrake-vs-kontext">Squidbrake vs Kontext</a></li></ul></nav>
