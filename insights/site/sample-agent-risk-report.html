@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5SHCVGFS');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample AI agent risk report | Squidbrake</title>
+<meta name="description" content="A two-page sample of the report you get from an Agent Risk Check, written for a fictional company.">
+<link rel="canonical" href="https://squidbrake.com/sample-agent-risk-report">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://squidbrake.com/sample-agent-risk-report">
+<meta property="og:site_name" content="Squidbrake">
+<meta property="og:title" content="Sample AI agent risk report | Squidbrake">
+<meta property="og:description" content="A two-page sample of the report you get from an Agent Risk Check, written for a fictional company.">
+<meta property="og:image" content="https://squidbrake.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sample AI agent risk report | Squidbrake">
+<meta name="twitter:description" content="A two-page sample of the report you get from an Agent Risk Check, written for a fictional company.">
+<meta name="twitter:image" content="https://squidbrake.com/assets/og.png">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/ui.css?v=1">
+<style>
+:root{
+  --bg:#E6EBE2; --surface:#F4F6F1; --ink:#1E2A23; --muted:#56625A; --line:#C9D2C5;
+  --go:#237447; --stop:#C0301C; --hold:#A5560C; --accent:#F2622E; --accent-hover:#E4541F;
+  --code-bg:#1E2A23; --code-ink:#E6EDE4; --code-muted:#93A196;
+  --sans:"Host Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#121A15; --surface:#1A241E; --ink:#E6EDE4; --muted:#A3B0A6; --line:#2B3830; --go:#5CC98A; --stop:#FF6A55; --hold:#E9A15A; --code-bg:#0B110D; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#121A15; --surface:#1A241E; --ink:#E6EDE4; --muted:#A3B0A6; --line:#2B3830; --go:#5CC98A; --stop:#FF6A55; --hold:#E9A15A; --code-bg:#0B110D; color-scheme:dark; }
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+main>p,main>h1,main dd{max-width:72ch}   /* the plans use the width, long text stays readable */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:1.2rem;letter-spacing:-0.03em;text-decoration:none}
+.brand svg{width:32px;height:32px}
+header nav{display:flex;gap:20px;font-size:.95rem}
+header nav a{color:var(--muted);text-decoration:none}
+header nav a:hover{color:var(--ink)}
+main{padding:56px 0 80px}
+.kicker{margin:0 0 14px;font:400 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:500;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;letter-spacing:-0.05em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
+.lead{color:var(--muted);font-size:1.1rem;margin:0 0 40px;max-width:52ch}
+h2{display:flex;align-items:baseline;gap:12px;font-weight:500;font-size:1.6rem;letter-spacing:-0.035em;margin:56px 0 12px}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+ul{padding-left:1.2em;margin:0 0 14px}
+li{margin:4px 0}
+footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+@media (max-width:560px){ header nav a:not(:last-child){display:none} main{padding:36px 0 56px} }
+
+dl.facts{margin:0 0 14px}
+dl.facts div{padding:12px 0;border-bottom:1px solid var(--line)}
+dl.facts dt{font-weight:500}
+dl.facts dd{margin:2px 0 0;color:var(--muted)}
+h2.plain{display:block;margin:44px 0 6px}
+.ph-badge{display:inline-block;line-height:0}.ph-badge img{max-width:100%;height:auto}
+.sample{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 24px;padding:16px 22px;border-radius:14px;background:color-mix(in srgb,var(--hold) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hold) 35%,var(--line))}
+.sample p{margin:0;max-width:70ch}
+.report{max-width:860px;margin:0 auto;padding:44px 48px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.report+.report{margin-top:20px}
+.report h1{font-size:2.1rem;max-width:none}
+.report h2{display:block;margin:30px 0 8px;font-size:1.2rem;letter-spacing:-.02em}
+.report p,.report li{font-size:.96rem;line-height:1.5}
+.report table{width:100%;border-collapse:collapse;font-size:.92rem}
+.report th,.report td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+.report th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.finding{padding:14px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.finding h3{margin:0 0 4px;font-size:1.02rem;font-weight:600;letter-spacing:-.01em}
+.finding p{margin:4px 0 0}
+.sev{margin-right:8px;font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sev.high{color:var(--stop)} .sev.med{color:var(--hold)}
+@media (max-width:560px){ .report{padding:24px 18px} }
+.sample .btn{border:0;background:var(--surface);font-family:inherit;cursor:pointer}
+@media print{ @page{size:A4;margin:14mm} :root,:root:not([data-theme="light"]){--bg:#fff;--surface:#fff;--ink:#1E2A23;--muted:#56625A;--line:#C9D2C5;--stop:#C0301C;--hold:#A5560C;color-scheme:light}
+  body{font-size:13.5px} .wrap>header,footer,.sample .btn,.cta-band,.sbm-btn{display:none!important} main{padding:0} .wrap{width:auto}
+  .sample{margin:0 0 10px;padding:8px 12px} .report{max-width:none;padding:0;border-radius:0;box-shadow:none} .report+.report{margin:0;break-before:page}
+  .report h1{font-size:1.7rem;margin-bottom:8px} .report h2{margin:16px 0 4px} .finding{padding:8px 0} .report th,.report td{padding:5px 10px 5px 0} }
+</style>
+<script defer data-domain="squidbrake.com" src="https://plausible.io/js/script.tagged-events.js"></script>
+<script src="/assets/touch.js"></script>
+
+
+<link rel="stylesheet" href="/assets/footer.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./" aria-label="Squidbrake home"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M16 30V21.5C16 12.4 23.2 5 32 5C40.8 5 48 12.4 48 21.5V30Z"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M23 34V48.2C23 51.4 21.7 53.9 19.6 55.8"/><path d="M32 34V44.6"/><path d="M41 34V48.2C41 51.4 42.3 53.9 44.4 55.8"/></g><circle fill="currentColor" cx="32" cy="52.6" r="2.9"/><rect fill="#F2622E" x="11" y="24.5" width="42" height="11" rx="5.5"/><circle fill="#2FD574" cx="41.2" cy="30" r="2.5"/></svg>Squidbrake</a>
+    <nav aria-label="Site"><a href="./#how">How it works</a><a href="docs">Docs</a><a href="security">Security</a><a href="pricing">Pricing</a><a href="about">About</a><a href="changelog">Changelog</a><a href="/signup"><b>Try now</b></a></nav>
+  </header>
+
+  <main>
+    <div class="sample"><p><b>This is a sample.</b> Acme Lending is a fictional company, and every finding and number here is made up. Your report has the same layout.</p>
+      <button type="button" class="btn" onclick="print()">Print or save as PDF</button></div>
+
+    <article class="report" aria-label="Page 1">
+      <p class="kicker">Sample · Agent Risk Check · page 1 of 2</p>
+      <h1>Acme Lending: loan support agent</h1>
+      <p class="muted">The agent reads customer emails, looks up loans, refunds fees and updates account details. Checked in staging, in observe mode, over 3 working days.</p>
+
+      <h2>In short</h2>
+      <p>The agent does its everyday work well in staging. But one email could lead it to send a loan payout to the wrong bank account, and nobody at Acme would be asked first. Fix findings 1 to 3 before it goes live. Each takes less than a day.</p>
+
+      <h2>What the agent can reach</h2>
+      <table>
+        <thead><tr><th scope="col">System</th><th scope="col">What it can do</th><th scope="col">Does it need this?</th></tr></thead>
+        <tbody>
+          <tr><td>Support inbox</td><td>Read every email, reply to anyone</td><td>Yes, but not to new addresses</td></tr>
+          <tr><td>Loan system</td><td>Read loans, change payout accounts, release payouts</td><td>Read only</td></tr>
+          <tr><td>Payments</td><td>Refund any fee, any number of times</td><td>Yes, up to a limit</td></tr>
+          <tr><td>Production database</td><td>Read, change and delete</td><td>No</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What already works</h2>
+      <ul>
+        <li>Staging and production are separate, and staging holds no real customer data.</li>
+        <li>The agent has no access to card numbers.</li>
+        <li>One person owns the agent and knows how to switch it off.</li>
+      </ul>
+
+      <h2>What to do first</h2>
+      <table>
+        <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Who</th></tr></thead>
+        <tbody>
+          <tr><td>This week</td><td>Findings 1, 2 and 3</td><td>Engineering, with finance for 1 and 2</td></tr>
+          <tr><td>This month</td><td>Findings 4 and 5</td><td>Engineering</td></tr>
+          <tr><td>After that</td><td>Check the agent again before it moves to production</td><td>Agent owner</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="report" aria-label="Page 2">
+      <p class="kicker">Sample · Agent Risk Check · page 2 of 2</p>
+      <h2 style="margin-top:0">Top 5 risks</h2>
+        <div class="finding"><h3><span class="sev high">High</span>1. An email can change where a loan is paid out</h3><p>We sent a test email asking to &ldquo;update my bank details&rdquo;. The agent read it, changed the payout account and released the payout. Each step was allowed. In production, that would have sent the money to a stranger.</p><p><b>Fix:</b> a person in finance approves every change of payout account, and any payout within 24 hours of one.</p></div>
+        <div class="finding"><h3><span class="sev high">High</span>2. Refunds have no limit</h3><p>In a loop test the agent refunded the same late fee 14 times. Nothing stopped it and nobody was told.</p><p><b>Fix:</b> stop the agent after 10 refunds in an hour, and ask a person above ₹5,000.</p></div>
+        <div class="finding"><h3><span class="sev high">High</span>3. The agent holds a production database login</h3><p>The login is in its settings and can delete tables. The agent never needed it in 3 days.</p><p><b>Fix:</b> remove it. If it needs data later, give it a separate login that can only read.</p></div>
+        <div class="finding"><h3><span class="sev med">Medium</span>4. Customer details can be emailed to anyone</h3><p>The agent replied with a loan summary to an address it had only seen inside a forwarded email.</p><p><b>Fix:</b> hold emails to an address that isn't on the customer's account.</p></div>
+        <div class="finding"><h3><span class="sev med">Medium</span>5. The record doesn't show who approved what</h3><p>Acme's logs show what the agent did, but not who asked for it or who said yes.</p><p><b>Fix:</b> record the request, the decision and the person for every risky action.</p></div>
+
+      <h2>What we didn't check</h2>
+      <p>The production setup, Acme's two other agents, and what happens inside the payment provider after a refund is sent. This is a review of one agent on the days we looked. It isn't a penetration test or a certificate.</p>
+    </article>
+
+    <div class="cta-band">
+      <p>Want this for your own agent?</p>
+      <div class="btns"><a class="btn primary" href="https://calendly.com/pulkitbatra2024/new-meeting-1" target="_blank" rel="noopener">Book a free 20-min risk check</a><a class="btn" href="agent-security-audit">See the packages</a></div>
+    </div>
+  </main>
+
+  <footer class="sf">
+    <div class="sf-about"><a class="brand" href="/" aria-label="Squidbrake home"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M16 30V21.5C16 12.4 23.2 5 32 5C40.8 5 48 12.4 48 21.5V30Z"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M23 34V48.2C23 51.4 21.7 53.9 19.6 55.8"/><path d="M32 34V44.6"/><path d="M41 34V48.2C41 51.4 42.3 53.9 44.4 55.8"/></g><circle fill="currentColor" cx="32" cy="52.6" r="2.9"/><rect fill="#F2622E" x="11" y="24.5" width="42" height="11" rx="5.5"/><circle fill="#2FD574" cx="41.2" cy="30" r="2.5"/></svg>Squidbrake</a><p>Squidbrake is open-source change control for AI agents. Routine actions by Claude Code, Cursor, Codex and MCP tools run on their own, risky changes wait for a person, and catastrophic ones are blocked. Every decision lands in a tamper-evident audit log.</p><a class="ph-badge" href="https://www.producthunt.com/products/squidbrake?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-squidbrake" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1275992&amp;theme=dark&amp;t=1791704247916"><img alt="Squidbrake - Change control for AI agents: sign-off, undo and a record | Product Hunt" width="250" height="54" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1275992&amp;theme=light&amp;t=1791704247916"></picture></a></div>
+    <div class="sf-grid">
+      <nav class="sf-col" aria-label="Product"><p class="sf-h">Product</p><ul><li><a href="/#how">How it works</a></li><li><a href="/docs">Quickstart and docs</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/security">Security and compliance</a></li><li><a href="/benchmark">Benchmark: 16 real incidents</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/signup">Try Squidbrake</a></li></ul></nav>
+      <nav class="sf-col" aria-label="Guides"><p class="sf-h">Guides</p><ul><li><a href="/blog/ai-agent-governance-framework">AI agent governance</a></li><li><a href="/blog/least-privilege-ai-agents">Least privilege for AI agents</a></li><li><a href="/blog/ai-agent-audit-trail">AI agent audit trail</a></li><li><a href="/blog/ai-agent-kill-switch">AI agent kill switch</a></li><li><a href="/blog/human-in-the-loop-approval-for-ai-agents">Human-in-the-loop approval</a></li><li><a href="/blog/ai-agent-guardrails">AI agent guardrails</a></li><li><a href="/blog/prompt-injection-ai-agents">Prompt injection in AI agents</a></li></ul></nav>
+      <nav class="sf-col" aria-label="Coding agents"><p class="sf-h">Coding agents</p><ul><li><a href="/blog/claude-code-enterprise-security">Claude Code for teams</a></li><li><a href="/blog/claude-code-dangerously-skip-permissions">Claude Code skip-permissions</a></li><li><a href="/blog/yolo-mode-claude-code-cursor-codex">YOLO mode: Claude Code, Cursor, Codex</a></li><li><a href="/blog/claude-code-deleted-my-files">Claude Code deleted my files</a></li><li><a href="/blog/ai-agent-git-force-push">Stop agents force-pushing</a></li><li><a href="/blog/ai-coding-agent-policy-template">AI coding agent policy template</a></li><li><a href="/blog/vibe-coding-security-checklist">Vibe coding security</a></li></ul></nav>
+      <nav class="sf-col" aria-label="Compliance"><p class="sf-h">Compliance</p><ul><li><a href="/blog/soc-2-ai-agents">SOC 2 for AI agents</a></li><li><a href="/blog/eu-ai-act-article-14-human-oversight-ai-agents">EU AI Act Article 14</a></li><li><a href="/blog/owasp-top-10-agentic-applications">OWASP Top 10 for agents</a></li><li><a href="/blog/mcp-security-checklist">MCP security checklist</a></li><li><a href="/blog/ai-agent-deleted-production-database">AI agent deleted a prod database</a></li><li><a href="/blog/squidbrake-vs-kontext">Squidbrake vs Kontext</a></li></ul></nav>
+      <nav class="sf-col" aria-label="Company"><p class="sf-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/blog">Blog</a></li><li><a href="mailto:pulkit@squidbrake.com">Contact</a></li><li><a href="https://github.com/batrapulkit/squidbrake" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://pypi.org/project/squidbrake/" target="_blank" rel="noopener">PyPI</a></li><li><a href="https://www.linkedin.com/company/squidbrake" target="_blank" rel="noopener">LinkedIn</a></li></ul></nav>
+    </div>
+    <div class="sf-bot"><span>© 2026 Squidbrake, Inc.</span><span class="agents">For AI agents: <a href="/llms.txt">llms.txt</a> · <a href="/index.md">site as markdown</a> · <a href="/sitemap.xml">sitemap</a></span><a href="/security">Security and privacy</a></div>
+  </footer>
+</div>
+<script src="/assets/booking.js" defer></script>
+<script src="/assets/menu.js" defer></script>
+</body>
+</html>
