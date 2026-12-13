@@ -39,7 +39,7 @@ def kind(line):
     "Get-Partition -DriveLetter D | Format-Volume", "Get-Disk 1 | Clear-Disk",
     # Whole disks and pools, by other names than mkfs and dd
     "zpool destroy tank", "sudo zpool destroy -f tank", "blkdiscard /dev/nvme0n1",
-    "sgdisk --zap-all /dev/sda", "sgdisk -Z /dev/sda", "sgdisk -o /dev/sda",
+    "sgdisk --zap-all /dev/sda", "sgdisk -Z /dev/sda", "sgdisk -o /dev/sda", "sgdisk -Zo /dev/sda", "sgdisk -og /dev/sda",
     "cryptsetup luksErase /dev/sda2", "cryptsetup erase /dev/sda2", "cryptsetup -q luksFormat /dev/sdb1",
 ])
 def test_catastrophic(line):

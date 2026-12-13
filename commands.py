@@ -722,7 +722,8 @@ def _storage_wipe(prog: str, words: list[str], lower: list[str]) -> tuple[str, s
         return "catastrophic", f"destroys a whole storage pool and everything in it ({said})"
     if prog == "blkdiscard":
         return "catastrophic", f"discards every block on a disk ({said})"
-    if prog == "sgdisk" and any(w in ("--zap-all", "--zap", "-Z", "-z", "--clear", "-o") for w in words[1:]):
+    if prog == "sgdisk" and any(w in ("--zap-all", "--zap", "--clear") or re.fullmatch(r"-[A-Za-z]*[Zzo][A-Za-z]*", w)
+                              for w in words[1:]):
         return "catastrophic", f"wipes a disk's partition table ({said})"
     if prog == "cryptsetup" and sub[:1] in (["erase"], ["lukserase"]):
         return "catastrophic", f"erases the keys of an encrypted disk, so its data can never be read again ({said})"
@@ -735,7 +736,8 @@ def _storage_wipe(prog: str, words: list[str], lower: list[str]) -> tuple[str, s
     if prog in ("lvremove", "vgremove", "pvremove"):
         what = {"lvremove": "a logical volume", "vgremove": "a volume group", "pvremove": "a physical volume's label"}[prog]
         return "irreversible", f"removes {what} and the data on it ({' '.join(words[:2])})"
-    if prog == "btrfs" and len(sub) > 1 and sub[0].startswith("su") and "subvolume".startswith(sub[0])             and sub[1].startswith("d") and "delete".startswith(sub[1]):
+    if prog == "btrfs" and len(sub) > 1 and sub[0].startswith("su") and "subvolume".startswith(sub[0]) \
+            and sub[1].startswith("d") and "delete".startswith(sub[1]):
         return "irreversible", f"deletes a Btrfs subvolume or snapshot ({said})"
     if prog == "borg" and not dry and (sub[:1] in (["delete"], ["prune"])
                                        or (any(w in ("-r", "--repo") for w in lower[1:]) and sub[1:2] in (["delete"], ["prune"]))):
