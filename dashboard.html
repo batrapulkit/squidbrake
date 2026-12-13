@@ -1110,6 +1110,7 @@ dialog input#stopReason { width: 100%; border: 1px solid var(--border); backgrou
   <form method="dialog" id="keyForm">
     <h3>Gateway API key</h3>
     <p>Paste your key (it starts with <code>gw_</code>). The admin key was printed when the server first started; anyone with access to the server can make a new one with <code>python server.py add-key NAME --approver</code>. It's kept in this browser only.</p>
+    <p id="lostKey" hidden><b>Lost your admin key?</b> <a href="https://squidbrake.com/signup?new_keys=1">Sign in with your email for new keys</a>. Your agents keep working.</p>
     <input type="password" id="keyInput" autocomplete="off" placeholder="secret" aria-label="API key">
     <div class="err-msg" id="keyErr"></div>
     <div class="acts">
@@ -1936,8 +1937,9 @@ dialog input#stopReason { width: 100%; border: 1px solid var(--border); backgrou
       const list = lic.features.join(", ");
       $("#planTitle").textContent = lic.team_features ? `From ${lic.grace_until}, these need a paid plan` : "Free plan";
       $("#planText").textContent = lic.team_features
-        ? `${list[0].toUpperCase()}${list.slice(1)}. Blocking and holding stay free.`
-        : `${list[0].toUpperCase()}${list.slice(1)} need a paid plan. Blocking and holding are on.`;
+        ? `${list.charAt(0).toUpperCase()}${list.slice(1)}. Blocking and holding stay free.`
+        : "Approvals on your phone, in Slack, Teams or email, the audit export and more people need a paid plan." +
+          (me.watch_only ? "" : " Blocking and holding are on.");   // without a license `features` is empty
       $("#planLink").href = lic.upgrade_url;
     }
     const ver = $("#ver");
@@ -1968,6 +1970,12 @@ dialog input#stopReason { width: 100%; border: 1px solid var(--border); backgrou
       $("#shadowBanner").replaceChildren(el("b", { text: "Watching only" }),
         " ", el("span", { text: "Every action is recorded, but nothing is blocked or held on this plan. " }),
         el("a", { href: me.upgrade_url, target: "_blank", rel: "noopener", text: "Turn on blocking" }));
+      // what it would have stopped, next to the upgrade link (left out if that's nothing)
+      const line = $("#shadowBanner").querySelector("span");
+      api("/v1/reports/week", { days: 14 }).then((r) => {
+        const a = r.actions || {}, would = (a.would_block || 0) + (a.would_hold || 0);
+        if (would) line.textContent += `In the last 14 days it would have stopped or held ${nf.format(would)} of ${nf.format(a.seen)} actions. `;
+      }).catch(() => {});   // the banner works without it
     } else if (me.plan === "free") {
       const left = Math.max(0, Math.ceil((new Date(me.trial_ends) - Date.now()) / 86400000));
       $("#shadowBanner").hidden = false;
@@ -2518,6 +2526,7 @@ dialog input#stopReason { width: 100%; border: 1px solid var(--border); backgrou
   });
   $("#keyCancel").addEventListener("click", () => $("#keyDlg").close());
   fetch("/sso/status").then((r) => r.json()).then((s) => { $("#ssoBtn").hidden = !s.enabled; }).catch(() => {});
+  $("#lostKey").hidden = !location.hostname.endsWith(".app.squidbrake.com");   // hosted by us: squidbrake.com makes new keys
   $("#keyBtn").addEventListener("click", () => openKeyDialog(false));
 
   // ---------- wiring
