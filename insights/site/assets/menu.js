@@ -1,4 +1,4 @@
-// The phone menu. On narrow screens each page's own CSS hides the header links (all but "Try now"); this adds a
+// The phone menu. On narrow screens each page's own CSS hides the header links (all but the button); this adds a
 // Menu button next to what's left, which opens every link of that nav as a panel. On wide screens, where nothing is
 // hidden, it adds nothing. One file for every page, so the pages keep their own header markup and breakpoints.
 (function () {
@@ -57,7 +57,7 @@
       var c = a.cloneNode(true); c.className = ""; c.removeAttribute("style"); c.removeAttribute("aria-current");
       // a link the page wired up itself (e.g. "Book a demo" opens a form): a copy has no listener, so pass the tap on
       if (Object.keys(a.dataset).length) c.addEventListener("click", function (e) { e.preventDefault(); close(); a.click(); });
-      if (/\/signup/.test(a.getAttribute("href") || "")) { c.className = "sbm-cta"; cta = c; return; }
+      if (/\/signup|#demo$/.test(a.getAttribute("href") || "")) { c.className = "sbm-cta"; cta = c; return; }
       list.appendChild(c);
     });
     if (cta) list.appendChild(cta);
