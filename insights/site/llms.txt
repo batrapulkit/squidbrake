@@ -12,7 +12,7 @@ Squidbrake runs where you run it: a laptop, Docker, or your own cloud. It is bac
 - [Pricing](https://squidbrake.com/pricing): open source free to self-host; hosted Free (watch only, 2,000 actions/month), Starter $9/month, Pro $19/month, Team $299/month (up to 10 people, 14-day trial), Scale $499/month (up to 50 people), Enterprise priced with you; what is not built yet
 - [Security](https://squidbrake.com/security): where it runs, what it stores, how secrets and keys are kept, what it can't stop, compliance mapping (SOC 2 CC8.1, ISO 27001 A.8.32 and A.8.15, EU AI Act Art. 12 and 14), reporting a vulnerability
 - [Changelog](https://squidbrake.com/changelog): every release, newest first
-- [Agent Security Audit](https://squidbrake.com/agent-security-audit): we check what your AI agents can reach and break; Agent Risk Check $750 (1 agent), Full Agent Audit $2,500 (up to 5), then Fleet $299/month; India: Rs 49,999, Rs 1,49,999 and Rs 19,999/month, plus GST; free 20-minute risk check first
+- [Agent Security Audit](https://squidbrake.com/agent-security-audit): we check what your AI agents can reach and break; Agent Risk Check $750 (1 agent), Full Agent Audit $2,500 (up to 5), then Fleet $299/month; India: Rs 49,999, Rs 1,49,999 and Rs 19,999/month; free 20-minute risk check first
 
 ## What it connects to
 
