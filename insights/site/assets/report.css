@@ -1,0 +1,31 @@
+/* the "Get your report" block: a sample page of the audit report next to its button (home page and the audit page) */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,80px);align-items:center}
+.rep h2{display:block}
+.rep-copy>p{margin:0 0 18px;max-width:46ch;color:var(--muted);font-size:1.1rem;line-height:1.5}
+.rep-list{margin:0 0 28px;padding:0;list-style:none}
+.rep-list li{position:relative;margin:12px 0;padding-left:28px}
+.rep-list li::before{content:"";position:absolute;left:2px;top:.42em;width:11px;height:6px;border-left:2px solid var(--go);border-bottom:2px solid var(--go);transform:rotate(-45deg)}
+.rep-btns{display:flex;flex-wrap:wrap;gap:12px}
+.rep-btns .btn{justify-content:center;min-height:52px;padding:0 28px;font-size:1.05rem}
+.rep-btns .btn.primary{background:var(--accent);color:#1E2A23;box-shadow:none}
+.rep-btns .btn.primary:hover{background:var(--accent-hover)}
+.rep .rep-fine{margin:16px 0 0;font-size:.9rem}
+/* the page itself is paper: the same in light and dark */
+.sheet{position:relative;display:block;padding:clamp(20px,3vw,32px);border-radius:10px;background:#FDFEFC;color:#1E2A23;text-decoration:none;transform:rotate(1.2deg);transition:transform .25s ease-out;
+  box-shadow:0 0 0 1px rgba(30,42,35,.10),0 34px 70px -28px rgba(10,18,13,.45)}
+.sheet-wrap::before{content:"";position:absolute;z-index:-1;inset:10px;border-radius:10px;background:#F0F3ED;box-shadow:0 0 0 1px rgba(30,42,35,.12);transform:rotate(-1.4deg)}
+.sheet-wrap{position:relative;isolation:isolate;padding:10px}
+.sheet:hover{transform:none}
+.sheet>*{display:block}
+.sheet .s-top{display:flex;justify-content:space-between;gap:12px;font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#56625A}
+.sheet .s-top b{padding:2px 8px;border-radius:999px;background:#1E2A23;color:#FDFEFC;font-weight:500}
+.sheet .s-title{margin:16px 0 4px;font-size:1.45rem;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.sheet .s-sub{padding-bottom:16px;border-bottom:1px solid #DCE3D8;color:#56625A;font-size:.92rem}
+.sheet .s-risk{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid #DCE3D8;font-size:.95rem;line-height:1.4}
+.sheet .s-risk i{align-self:start;padding:2px 0;border-radius:5px;background:#F8E1DC;color:#A32413;font:600 .74rem/1.5 var(--mono);text-align:center}
+.sheet .s-risk i.med{background:#F9EAD3;color:#8A4507}
+.sheet .s-risk small{display:block;margin-top:2px;color:#56625A;font-size:.85rem}
+.sheet .s-more{margin-top:16px;font-weight:500;font-size:.92rem;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:860px){ .rep{grid-template-columns:1fr} .sheet{transform:none} .sheet-wrap::before{display:none} .sheet-wrap{padding:0} }
+@media (max-width:480px){ .rep-btns .btn{width:100%} .sheet .s-risk{grid-template-columns:62px 1fr} }
+@media (prefers-reduced-motion:reduce){ .sheet{transition:none} }
