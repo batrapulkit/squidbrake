@@ -2603,7 +2603,8 @@ SITE_PAGES = {"": "index.html", "docs": "docs.html", "security": "security.html"
               "changelog": "changelog.html", "about": "about.html", "benchmark": "benchmark.html", "index.md": "index.md",
               "llms.txt": "llms.txt", "robots.txt": "robots.txt", "sitemap.xml": "sitemap.xml",
               "favicon.ico": "favicon.ico", ".well-known/security.txt": "security.txt", "blog": "blog/index.html",
-              "agent-security-audit": "agent-security-audit.html"}
+              "agent-security-audit": "agent-security-audit.html",
+              "sample-agent-risk-report": "sample-agent-risk-report.html"}
 if (SITE / "blog").is_dir():
     SITE_PAGES |= {f"blog/{p.stem}": f"blog/{p.name}" for p in (SITE / "blog").glob("*.html") if p.stem != "index"}
 CLEAN = {v: k for k, v in SITE_PAGES.items() if v.endswith(".html")}   # docs.html -> /docs: one address per page
