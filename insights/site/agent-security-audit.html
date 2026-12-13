@@ -149,7 +149,7 @@ body{overflow-x:clip}
     <h1>Know what your AI agents could break.</h1>
     <p class="lead">Your agents issue refunds, send email, change data and ship code. We check what each one can reach, what could go wrong and who would notice. You get a ranked list of what to fix, and answers you can hand to your customers' security team.</p>
     <div class="hero-btns"><a class="btn primary" href="https://calendly.com/pulkitbatra2024/new-meeting-1" target="_blank" rel="noopener">Book a free 20-min risk check</a><a class="btn" href="sample-agent-risk-report">See a sample report</a></div>
-    <p class="by">Run by <a href="about">Pulkit Batra</a>: former penetration tester, top 2,000 on Bugcrowd, 1,000+ students taught.</p>
+    <p class="by">Run by <a href="about">Pulkit Batra</a>: former penetration tester, top 0.7% on Bugcrowd, 1,000+ students taught.</p>
 
     <div class="switch" role="group" aria-label="Show prices in">
       <button type="button" data-show="usd" aria-pressed="true">$ Global</button>
@@ -216,6 +216,29 @@ body{overflow-x:clip}
         <div class="tile"><h3>Sign-off</h3><p>Which risky actions wait for a person, and whether anyone can approve their own agent.</p></div>
         <div class="tile"><h3>Stop and undo</h3><p>How fast you can stop a running agent, and how you would put things back.</p></div>
         <div class="tile"><h3>Records</h3><p>Whether you could show an auditor what an agent did, who asked and who said yes.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="cases">
+      <h2 class="plain" id="cases">What we've seen with real teams</h2>
+      <p class="sub">From Squidbrake pilots, not paid audits. No names until each team says yes.</p>
+      <div class="stories">
+        <article class="story"><p class="tag">Ops agents</p>
+          <h3>A customer's name in a public PR</h3>
+          <p>A data-integration company's agents put a customer's name in a public pull request, and commented in public after being told not to. The gap was in what they posted, not in whether they were allowed to post.</p>
+          <p class="result"><b>2</b><span>public mistakes by agents that had permission to post</span></p></article>
+        <article class="story"><p class="tag">Cloud access</p>
+          <h3>An agent overstepped in a cloud console</h3>
+          <p>A founder saw an agent act in his Google Cloud console without being asked. He installed Squidbrake on his own and told us where it fell short.</p>
+          <p class="result"><b>0 calls</b><span>with us before he had it installed</span></p></article>
+        <article class="story"><p class="tag">Unattended agents</p>
+          <h3>Private repos and AWS, no one watching</h3>
+          <p>An engineer at a large IT services firm runs several agents unattended. He read our install script before he ran it, then connected his first agent on a call with us.</p>
+          <p class="result"><b>65 min</b><span>from the start of the call to his first agent action on record</span></p></article>
+        <article class="story"><p class="tag">Break test</p>
+          <h3>An engineer tried to get past it</h3>
+          <p>He sent us every way he found around Squidbrake, and each became a test. When he ran it again, the gaps he had found were closed and his 6 harmless commands still ran. These were his own cases on a test machine.</p>
+          <p class="result"><b>53 / 53</b><span>attack cases held or blocked on the retest</span></p></article>
       </div>
     </section>
 
