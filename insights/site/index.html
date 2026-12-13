@@ -127,8 +127,6 @@ a{color:inherit}
 .rogue-on .lg-bd2{animation:lgJolt .45s ease-out}
 @keyframes lgJolt{15%{transform:translateX(-.9px)}35%{transform:translateX(.9px)}55%{transform:translateX(-.5px)}75%{transform:translateX(.3px)}}
 .nav-links{display:flex;align-items:center;gap:30px;font-size:.95rem}
-@media (min-width:901px) and (max-width:1240px){ .nav-links{gap:17px;font-size:.88rem;white-space:nowrap} }   /* ten links on one line */
-@media (min-width:901px) and (max-width:960px){ .nav-links{gap:12px} }
 .nav-links a:not(.btn){text-decoration:none;color:var(--h-muted)}
 .nav-links a:not(.btn):hover{color:var(--h-ink)}
 .nav-links .btn{min-height:40px;padding:0 18px;font-size:.92rem}
@@ -706,14 +704,7 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
   <div class="wrap">
     <a class="brand" href="#scrolly" aria-label="Squidbrake, back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sb-mark"/></svg>Squidbrake</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#incidents">Incidents</a>
-      <a href="#product">Product</a>
-      <a href="#how">How it works</a>
-      <a href="/docs">Docs</a>
-      <a href="security">Security</a>
-      <a href="pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="about">About</a>
-      
-      <a href="#demo" data-demo>Book a demo</a>
+      <a href="#how">How it works</a><a href="/docs">Docs</a><a href="/pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="/about">About</a>
       <a class="btn" href="/signup">Try now</a>
     </nav>
   </div>
@@ -739,16 +730,9 @@ section .fine code,.faq code{font:400 .92em var(--mono)}
         squidbrake
       </a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#incidents">Incidents</a>
-        <a href="#product">Product</a>
-        <a href="#how">How it works</a>
-        <a href="/docs">Docs</a>
-        <a href="security">Security</a>
-        <a href="pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="about">About</a>
-        
-        <a href="#demo" data-demo>Book a demo</a>
+      <a href="#how">How it works</a><a href="/docs">Docs</a><a href="/pricing">Pricing</a><a href="/agent-security-audit">Audit</a><a href="/about">About</a>
       <a class="btn" href="/signup">Try now</a>
-      </nav>
+    </nav>
     </header>
     <main id="top" class="hero-copy">
       <div class="hero-main"><p class="eyebrow"><a class="ef" href="https://www.joinef.com" target="_blank" rel="noopener"><img src="assets/ef-mark.png" alt="" width="22" height="22">Backed by Entrepreneurs First</a><span class="oss">Change control for AI agents</span></p>

@@ -22,7 +22,7 @@
     "font:500 1.08rem var(--sans,system-ui,sans-serif)}.sbm-sheet a:active,.sbm-sheet a:focus-visible{background:var(--soft,rgba(127,127,127,.14));outline:none}" +
     ".sbm-sheet a.sbm-cta{justify-content:center;margin-top:8px;background:#F2622E;color:#1E2A23;font-weight:600}" +
     "html.sbm-lock{overflow:hidden}" +
-    "@media (max-width:780px){header > nav[aria-label='Site'] a:not(:last-child),header > nav[aria-label='Docs'] a:not(:last-child){display:none}}" +   // eight links don't fit below this
+    "@media (max-width:680px){header > nav[aria-label='Site'] a:not(:last-child),header > nav[aria-label='Docs'] a:not(:last-child){display:none}}" +   // the links don\'t fit below this
     "@media (max-width:380px){.sbm-btn{padding:0 12px}.sbm-btn span{display:none}}";   // the smallest phones: the icon alone
   document.head.appendChild(css);
 
