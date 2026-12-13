@@ -9,6 +9,10 @@
 # a browser has no operation that is only ever harmful, and what a click or a form submit does depends on
 # the page. Submitting a form (clicking its button, pressing Enter in a field) can place an order or send a
 # message, so it waits for a person rather than being blocked.
+#
+# Opening a page is not harmless everywhere: an address can carry data out (https://example.com/?q=SECRET), and
+# `browser_tabs` can open one too. If this agent can also read private data, take both out of
+# allow-playwright-reads below, so they wait for a person too.
 default: review
 default_reason: Playwright browser actions require approval
 
