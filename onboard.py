@@ -74,7 +74,7 @@ def offer_packs(chosen: str | None) -> None:
     for k in picked:
         p = policy_edit.PACKS[k]
         try:
-            server._add_rules(p["yaml"], p.get("before"), "setup", f"pack:{k}")
+            server._add_rules(p["yaml"], p.get("before"), "setup", f"pack:{k}", p.get("sequences"))
             _say("OK", f"Added the {p['title']} rules")
         except Exception as e:
             _say("!", f"Couldn't add the {p['title']} rules ({getattr(e, 'detail', e)}). Later: dashboard, Settings > Rules")

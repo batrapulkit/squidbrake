@@ -149,3 +149,24 @@ def test_the_signup_page_offers_only_the_hosted_setup_unless_the_flag_is_on(insi
     assert '"hosted": true' in insights.get("/signup").text
     monkeypatch.setattr(insights_app, "HOSTED_DOMAIN", "")                 # no hosted dashboards on this server
     assert '"hosted": false' in insights.get("/signup").text
+
+
+def test_lost_keys_one_click_emails_the_address_on_file_only(insights, monkeypatch):
+    import app as insights_app
+    sent = []
+    monkeypatch.setattr(insights_app, "SUPABASE_URL", "https://x.supabase.co")
+    monkeypatch.setattr(insights_app, "_supabase_post", lambda path, body: sent.append((path, body)) or {})
+    insights_app._recovers.clear()
+    insights_app._rekeys.clear()
+    with insights_app.db() as c:
+        c.execute("INSERT INTO pilots (code, company, created_at, email, hosted, subdomain, state, keys_revealed_at) "
+                  "VALUES ('gone-co', 'Gone', ?, 'owner@gone.dev', 1, 'gone', 'running', ?)",
+                  (insights_app.now(), insights_app.now()))
+    assert insights.post("/v1/recover?code=nope-123").json() == {"ok": True} and not sent      # unknown: same answer, no mail
+    assert insights.post("/v1/recover?code=gone").json() == {"ok": True} and not sent          # its address isn't enough
+    r = insights.post("/v1/recover?code=gone-co&email=thief@x.dev")
+    assert r.json() == {"ok": True}                                                            # never says whose address
+    assert len(sent) == 1 and sent[0][1]["email"] == "owner@gone.dev" and "new_keys%3D1" in sent[0][0]
+    insights_app._recovers.clear()
+    codes = [insights.post("/v1/recover?code=gone-co").status_code for _ in range(4)]
+    assert codes == [200, 200, 429, 429] and len(sent) == 3                                    # one inbox, not a mail cannon

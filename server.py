@@ -185,7 +185,7 @@ READ_ONLY_KEYS = {k.strip() for k in os.getenv("READ_ONLY_KEYS", "").split(",") 
 # after TRIAL_ENDS everything is still recorded but nothing is blocked or held (shadow mode for every agent).
 PLAN = os.getenv("SQUIDBRAKE_PLAN", "").lower()
 TRIAL_ENDS = os.getenv("SQUIDBRAKE_TRIAL_ENDS", "")           # ISO time, e.g. 2026-11-02T10:00:00+00:00
-UPGRADE_URL = os.getenv("SQUIDBRAKE_UPGRADE_URL", "https://pilots.squidbrake.com/team")
+UPGRADE_URL = os.getenv("SQUIDBRAKE_UPGRADE_URL", license.UPGRADE_URL)
 
 
 def trial_over() -> bool:
@@ -1527,6 +1527,7 @@ def notify_text(title: str, text: str) -> None:
 # --------------------------------------------------------------------------- history checks
 
 TARGET_KEYS = ("charge_id", "order_id", "invoice_id", "payment_id", "to_account", "account", "iban", "account_number",
+               "loan_id", "borrower_id",   # lending: the same loan across call and chat
                "customer_email", "email", "to", "recipient", "message_id", "id", "file_path", "path", "sql", "command")
 EMAIL_FROM_RE = re.compile(r'\\?"from\\?"\s*:\s*\\?"([^"\\@\s]+@([^"\\\s]+))', re.I)
 PAYMENT_WORDS_RE = re.compile(r"\b(wire|bank account|iban|swift|routing number|gift ?cards?|urgent(ly)?|confidential|"
@@ -4909,9 +4910,9 @@ def _rule_ids(path: Path) -> list[str]:
     return [r["id"] for r in p.rules]
 
 
-def _add_rules(block: str, before: str | None, who: str, what: str) -> dict:
+def _add_rules(block: str, before: str | None, who: str, what: str, sequences: str | None = None) -> dict:
     try:
-        backup = policy_edit.insert(policy.path, block, before, _rule_ids)
+        backup = policy_edit.insert(policy.path, block, before, _rule_ids, sequences)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except OSError as e:
@@ -5043,7 +5044,8 @@ def apply_suggestion(sid: str, who: str = Depends(admin)):
 def rule_packs(_: str = Depends(admin)):
     policy._maybe_reload()
     have = {r["id"] for r in policy.rules}
-    return {"packs": [{"id": k, "title": p["title"], "about": p["about"], "yaml": p["yaml"],
+    return {"packs": [{"id": k, "title": p["title"], "about": p["about"],
+                       "yaml": p["yaml"] + ("\nsequences:" + p["sequences"] if p.get("sequences") else ""),
                        "added": policy_edit._ids(p["yaml"]) <= have} for k, p in policy_edit.PACKS.items()]}
 
 
@@ -5052,7 +5054,7 @@ def apply_pack(pack: str, who: str = Depends(admin)):
     p = policy_edit.PACKS.get(pack)
     if p is None:
         raise HTTPException(404, "no such pack")
-    return _add_rules(p["yaml"], p.get("before"), who, f"pack:{pack}")
+    return _add_rules(p["yaml"], p.get("before"), who, f"pack:{pack}", p.get("sequences"))
 
 
 # --------------------------------------------------------------------------- MCP servers by URL (mcp_hub.py)

@@ -1279,6 +1279,30 @@ def reveal_keys(code: str, request: Request):
     return {"dashboard": dashboard_url(p["subdomain"]), "admin_key": p["admin_key"], "agent_key": p["agent_key"]}
 
 
+# Lost keys, one click: the start page asks, and Supabase emails a sign-in link to the address on file (never one the
+# request names). Opening it lands on /signup?new_keys=1, which proves the email and asks for new keys (_ask_new_keys).
+# By the start page's code only: by dashboard address, anyone could have mail sent to its owner.
+_recovers: dict[str, list[float]] = {}
+
+
+@app.post("/v1/recover")
+def recover(request: Request, code: str = Query(max_length=60)):
+    if not SUPABASE_URL:
+        raise HTTPException(409, "write to pulkit@squidbrake.com and we'll make new keys for you")
+    if not _rate(_recovers, request, 5):
+        raise HTTPException(429, "too many tries from here: try again in an hour")
+    with db() as c:
+        p = c.execute("SELECT code, email FROM pilots WHERE hosted=1 AND email IS NOT NULL AND email != '' AND code=?",
+                      (code,)).fetchone()
+    if not p:
+        return {"ok": True}
+    _limit(_rekeys, "mail:" + p["code"], NEW_KEYS_PER_HOUR, 3600, "emails for this dashboard")   # one inbox, not a mail cannon
+    back = quote(f"{public_url(request)}/signup?new_keys=1", safe="")
+    if _supabase_post(f"/auth/v1/otp?redirect_to={back}", {"email": p["email"], "create_user": True}) is None:
+        raise HTTPException(502, "couldn't send the email just now: try again in a minute, or write to pulkit@squidbrake.com")
+    return {"ok": True}
+
+
 # --------------------------------------------------------------------------- monthly usage (for plan limits)
 
 def _month_ok(m: str) -> bool:

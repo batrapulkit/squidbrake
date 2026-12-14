@@ -244,6 +244,115 @@ PACKS: dict[str, dict] = {
       name: ["*send_transaction*", "*sign_transaction*", "*sign_message*", "*swap*", "*trade*", "*withdraw*",
              "*bridge*", "*stake*", "*deploy_token*"]
 """},
+    "cloud": {"title": "Cloud infrastructure", "about": "Azure, AWS and GCP from the terminal or an agent tool. Creating "
+              "VMs and clusters, firewall changes and access grants wait for a person; a VM-creation loop is stopped. "
+              "Cloud deletes already wait without this pack.", "yaml": r"""
+  - id: cloud-create-compute
+    action: review
+    reason: Creates or scales up VMs or a cluster (costs money from the minute it runs)
+    match:
+      name: ["bash*", "shell*", "powershell*", "run_command*", "exec*"]
+      input_regex: '(?i)\baz\b[^"&;|\n]*?\b(vm|vmss)\s+create\b|\baz\b[^"&;|\n]*?\bvmss\s+scale\b|\baz\b[^"&;|\n]*?\baks\s+(create|scale|nodepool\s+(add|scale))\b|\baws\b[^"&;|\n]*?\b(ec2\s+run-instances|autoscaling\s+(set-desired-capacity|update-auto-scaling-group)|eks\s+create-(cluster|nodegroup))\b|\bgcloud\b[^"&;|\n]*?\b(compute\s+instances\s+create|compute\s+instance-groups\s+managed\s+resize|container\s+clusters\s+create)\b'
+
+  - id: cloud-create-compute-tools
+    action: review
+    reason: Creates or scales up VMs or a cluster through an agent tool
+    match:
+      name: ["*create_vm*", "*vm_create*", "*create_instance*", "*run_instances*", "*create_virtual_machine*",
+             "*virtual_machines*create*", "*create_cluster*", "*scale_set*", "*node_pool*"]
+
+  - id: cloud-firewall-changes
+    action: review
+    reason: Opens or changes network access to cloud machines (az vm open-port opens a port to the whole internet)
+    match:
+      name: ["bash*", "shell*", "powershell*", "run_command*", "exec*"]
+      input_regex: '(?i)\baz\b[^"&;|\n]*?\b(vm\s+open-port|network\s+nsg\s+rule\s+(create|update))\b|\baws\b[^"&;|\n]*?\bec2\s+(authorize-security-group-ingress|modify-security-group-rules)\b|\bgcloud\b[^"&;|\n]*?\bcompute\s+firewall-rules\s+(create|update)\b'
+
+  - id: cloud-access-grants
+    action: review
+    reason: Grants cloud access (a role, a policy or a new key); an agent could give itself admin this way
+    match:
+      name: ["bash*", "shell*", "powershell*", "run_command*", "exec*"]
+      input_regex: '(?i)\baz\b[^"&;|\n]*?\b(role\s+assignment\s+create|ad\s+sp\s+create-for-rbac|ad\s+(sp|app)\s+credential\s+reset)\b|\baws\b[^"&;|\n]*?\biam\s+(attach-\w+-policy|put-\w+-policy|create-access-key|create-login-profile|add-user-to-group|update-assume-role-policy)\b|\bgcloud\b[^"&;|\n]*?\b(add-iam-policy-binding|set-iam-policy|service-accounts\s+keys\s+create)\b'
+""", "sequences": r"""
+  - id: cloud-vm-creation-loop
+    action: deny
+    reason: More than 10 VMs or clusters created in an hour; the agent may be stuck in a loop
+    match:
+      input_regex: '(?i)\b(vm|vmss)\s+create\b|\bec2\s+run-instances\b|\bcompute\s+instances\s+create\b'
+    count: { more_than: 10, within_hours: 1, scope: agent }
+
+  - id: cloud-vm-tool-loop
+    action: deny
+    reason: More than 10 VMs or clusters created in an hour through an agent tool; the agent may be stuck in a loop
+    match:
+      name: ["*create_vm*", "*vm_create*", "*create_instance*", "*run_instances*", "*create_virtual_machine*",
+             "*virtual_machines*create*", "*create_cluster*"]
+    count: { more_than: 10, within_hours: 1, scope: agent }
+"""},
+    "voice": {"title": "Voice and chat agent (lending)", "about": "Collections and servicing agents on calls or chat. "
+              "Waivers over 20%, repayment-term changes and contact or bank changes wait for a person; money out after "
+              "a detail change on the same loan waits; marking a loan paid is refused; a waiver spike stops the agent. "
+              "Rename the tools and fields to your own.", "yaml": r"""
+  - id: voice-never-close-loans
+    action: deny
+    reason: Closing a loan, writing it off or marking it paid is never an agent's decision
+    match:
+      name: ["*write_off*", "*close_loan*", "*mark_paid*", "*foreclose*", "*mark_settled*"]
+
+  - id: voice-small-waivers
+    action: allow
+    reason: A settlement, waiver or discount of 20% or less runs on its own
+    match:
+      name: ["*settle*", "*waive*", "*waiver*", "*discount*"]
+      input: { waiver_percent: { gte: 0, lte: 20 } }
+
+  - id: voice-large-waivers
+    action: review
+    reason: A settlement, waiver or discount over 20% (or of unknown size) needs a person
+    timeout_seconds: 900
+    match:
+      name: ["*settle*", "*waive*", "*waiver*", "*discount*"]
+
+  - id: voice-repayment-terms
+    action: review
+    reason: Changes a loan's repayment terms (reschedule, restructure, moratorium, EMI change)
+    match:
+      name: ["*reschedule*", "*restructure*", "*moratorium*", "*extend_due*", "*change_emi*", "*emi_holiday*"]
+
+  - id: voice-customer-detail-changes
+    action: review
+    reason: Changes a customer's registered phone, email, address or bank details
+    match:
+      name: ["*update_phone*", "*change_phone*", "*update_mobile*", "*update_contact*", "*update_email*",
+             "*change_email*", "*update_address*", "*update_bank*", "*change_bank*", "*update_upi*", "*add_payee*"]
+
+  - id: voice-payment-links
+    action: allow
+    reason: Sending a payment link is routine (one sent soon after a detail change on the loan still waits)
+    match:
+      name: ["*payment_link*"]
+""", "sequences": r"""
+  - id: voice-money-after-detail-change
+    action: review
+    reason: Money or a payment link goes out soon after this loan's contact or bank details were changed
+    match:
+      name: ["*payment_link*", "*refund*", "*payout*", "*disburse*", "*send_link*"]
+    after:
+      match:
+        name: ["*update_phone*", "*change_phone*", "*update_mobile*", "*update_contact*", "*update_email*",
+               "*change_email*", "*update_address*", "*update_bank*", "*change_bank*", "*update_upi*", "*add_payee*"]
+      within_hours: 72
+      same_target: true
+      scope: all            # the change made on a call, the payout asked for on chat
+
+  - id: voice-waiver-spike
+    action: deny
+    reason: Far more waivers than usual in an hour; a prompt or a release may be wrong
+    match:
+      name: ["*settle*", "*waive*", "*waiver*", "*discount*"]
+    count: { more_than: 50, within_hours: 1, scope: agent }
+"""},
 }
 
 
@@ -275,14 +384,17 @@ def set_mode(rules_path: Path, mode: str) -> Path:
     return backup
 
 
-def insert(rules_path: Path, block: str, before_id: str | None, loads) -> Path:
+def insert(rules_path: Path, block: str, before_id: str | None, loads, sequences: str | None = None) -> Path:
     """Add `block` (rule items, indented for `rules:`) to the rules file: right before rule `before_id` if given, else
     right after allow-reads (so reads still run, and block rules above stay first), else at the top of `rules:`.
+    `sequences` (items indented for `sequences:`) go at the top of `sequences:`, made if missing, in the same write.
     Returns the backup. `loads(path)` must return the loaded rule ids, or raise."""
     rules_path = Path(rules_path)
     text = rules_path.read_text(encoding="utf-8")
     yaml.safe_load(block if block.lstrip().startswith("rules:") else "rules:\n" + block)   # the block parses alone
-    clash = _ids(block) & _ids(text)
+    if sequences:
+        yaml.safe_load("sequences:\n" + sequences)
+    clash = (_ids(block) | _ids(sequences or "")) & _ids(text)
     if clash:
         raise ValueError(f"already in your rules: {', '.join(sorted(clash))}")
     lines = text.splitlines(keepends=True)
@@ -299,9 +411,19 @@ def insert(rules_path: Path, block: str, before_id: str | None, loads) -> Path:
         if top is None:
             raise ValueError("couldn't find `rules:` in the rules file")
         at = top + 1
+    lines[at:at] = [block.rstrip("\n") + "\n\n"]
+    if sequences:
+        seq = next((i for i, l in enumerate(lines) if re.match(r"^sequences:\s*$", l)), None)
+        if seq is None and re.search(r"^sequences:", text, re.M):
+            raise ValueError("put `sequences:` on its own line in the rules file first")   # a second key would drop the first
+        if seq is not None:
+            lines[seq + 1:seq + 1] = [sequences.rstrip("\n") + "\n\n"]
+        else:
+            top = next(i for i, l in enumerate(lines) if re.match(r"^rules:\s*$", l))
+            lines[top:top] = ["sequences:\n" + sequences.rstrip("\n") + "\n\n"]
     backup = rules_path.with_name(f"{rules_path.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}")
     shutil.copy2(rules_path, backup)
-    rules_path.write_text("".join(lines[:at]) + block.rstrip("\n") + "\n\n" + "".join(lines[at:]), encoding="utf-8")
+    rules_path.write_text("".join(lines), encoding="utf-8")
     try:
         if not _ids(block) <= set(loads(rules_path)):
             raise ValueError("the rules didn't load with the new block")

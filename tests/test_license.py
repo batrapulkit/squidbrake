@@ -125,3 +125,14 @@ def test_a_hosted_dashboard_only_watches_until_it_has_a_license(c, org, after_gr
     monkeypatch.setattr(server, "PLAN", "")                          # self-hosted: blocking is free, no license
     (server.KEYS_PATH.parent / license.FILE).unlink()
     assert c.post("/v1/events", headers=org["agent"], json=push).json()["decision"] == "review"
+
+
+def test_the_dashboard_opens_without_a_license_after_the_grace_date(tmp_path, monkeypatch):
+    """After GRACE_UNTIL an unlicensed gateway has no paid features: `list[0].toUpperCase()` on that empty list threw in
+    loadMe(), so Settings, Stop agents and Observe never showed (20 Nov to 13 Dec 2026)."""
+    from pathlib import Path
+    monkeypatch.setattr(license, "in_grace", lambda: False)
+    monkeypatch.delenv("SQUIDBRAKE_LICENSE", raising=False)
+    assert license.status(tmp_path)["features"] == []
+    page = (Path(__file__).resolve().parents[1] / "dashboard.html").read_text(encoding="utf-8")
+    assert "list[0]" not in page

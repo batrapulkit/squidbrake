@@ -482,7 +482,8 @@ function hostedPage() {
   // ---- step 1: the dashboard starting, then the keys
   const keys = document.getElementById("keys"), s1sub = document.getElementById("s1sub");
   const lost = D.self_serve_keys
-    ? `Lost them? <a href="/signup?new_keys=1">Sign in again for new keys</a> (your agents keep working).`
+    ? `Lost them? <button type="button" class="btn ghost small recover" style="margin:0 4px">Email me new keys</button> We send a link to the address you signed
+       up with. Your agents keep working.`
     : `Lost them? Reply to the message this link came in and we'll issue new ones.`;
   // What provision.py does to start a gateway, shown as it goes (timed here; all ticked when the keys arrive)
   const TASKS = [[0, `Reserving <b>${esc(host)}</b>`], [5, "Starting your private gateway"],
@@ -532,6 +533,14 @@ function hostedPage() {
       booted(() => {
         keys.innerHTML = `<p>✓ Keys taken. <a href="${esc(D.dashboard)}/dashboard" target="_blank" rel="noopener">Open your dashboard ↗</a>
           and sign in with your <b>admin</b> key.</p><p class="note">${lost}</p>`;
+        const mail = keys.querySelector(".recover");
+        if (mail) mail.onclick = async () => {
+          mail.disabled = true; mail.textContent = "Sending…";
+          const r = await fetch(`/v1/recover?code=${encodeURIComponent(D.code)}`, { method: "POST" }).catch(() => null);
+          const j = r ? await r.json().catch(() => ({})) : {};
+          mail.closest("p").innerHTML = r && r.ok ? "<b>✉ Check your inbox</b>: open the link on this computer and your new keys show up here."
+            : `<b>${esc(j.detail || "Couldn't send the email. Refresh the page and try again.")}</b>`;
+        };
         s1sub.textContent = "";
         done("s1"); unlock(null);
       });

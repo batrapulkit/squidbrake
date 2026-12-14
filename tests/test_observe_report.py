@@ -1,6 +1,7 @@
 """Phase 1: observe mode (all, or per rule), decision latency, "this was legit" feedback and the weekly report."""
 import json
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -59,7 +60,7 @@ def test_latency_feedback_and_weekly_report(c, monkeypatch, tmp_path):
               "  - { id: fp-hold, action: review, timeout_seconds: 600, match: { name: 'fp.*' } }\n"
               "sequences:\n  - id: fp-chain\n    action: deny\n    reason: Exporting right after reading the customer list\n"
               "    match: { name: 'fpx.export' }\n    after: { match: { name: 'fpx.read' }, scope: session }\n")
-    s = str(uuid.uuid4())
+    s, start = str(uuid.uuid4()), time.time()
     act(c, "fpx.read", {}, session=s, output="rows")
     chain = act(c, "fpx.export", {"to": "x"}, session=s)
     assert chain["decision"] == "deny"
@@ -76,7 +77,8 @@ def test_latency_feedback_and_weekly_report(c, monkeypatch, tmp_path):
     assert r["false_positives"]["by_rule"]["fp-hold"]["legit"] == 1
     assert r["false_positives"]["by_rule"]["fp-hold"]["stopped"] >= 4
     assert r["latency_ms"]["p50"] is not None and r["latency_ms"]["p99"] >= r["latency_ms"]["p50"]
-    assert any(t["rule"] == "sequence:fp-chain" and "customer list" in t["story"] for t in r["top_chains"])
+    mine = weekly.build(server.engine, server.events, (time.time() - start) / 86400)   # the report keeps 3 chains, and other tests made some
+    assert any(t["rule"] == "sequence:fp-chain" and "customer list" in t["story"] for t in mine["top_chains"])
     md = c.get("/v1/reports/week", headers=BOSS, params={"format": "md"}).text
     assert "False positives" in md and "Decision time" in md and "Chains caught" in md
     assert c.get("/v1/reports/summary", headers=BOSS).json()["week"]["actions"]["seen"] >= 6
