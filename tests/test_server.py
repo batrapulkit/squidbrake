@@ -1279,6 +1279,49 @@ def test_gdrive_example_policy():
     assert decide("gdrive_other.search")[0] == "review"
 
 
+def test_mongodb_example_policy():
+    rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "mongodb.yaml"
+    p = server.Policy(rules)
+
+    def decide(name):
+        return p.evaluate(kind="mcp", name=name, source=None, client="test", session_id=None, input={})
+
+    for name in (
+        "mongodb.list-databases",
+        "mongodb.list-collections",
+        "mongodb.find",
+        "mongodb.count",
+        "mongodb.aggregate",
+        "mongodb.explain",
+        "mongodb.collection-indexes",
+    ):
+        assert decide(name)[0] == "allow", name
+
+    for name in (
+        "mongodb.insert-many",
+        "mongodb.update-many",
+        "mongodb.delete-many",
+        "mongodb.create-index",
+        "mongodb.create-collection",
+        "mongodb.rename-collection",
+        "mongodb.export",
+    ):
+        assert decide(name)[0] == "review", name
+
+    for name in (
+        "mongodb.drop-database",
+        "mongodb.drop-collection",
+        "mongodb.atlas-streams-teardown",
+        "mongodb.atlas-local-delete-deployment",
+    ):
+        assert decide(name)[0] == "deny", name
+
+    # A tool this pack does not list waits for a person, and other apps' tools are not touched by it.
+    assert decide("mongodb.some_future_tool")[0] == "review"
+    assert decide("github.drop-database")[0] == "review"
+    assert decide("mongodb_other.find")[0] == "review"
+
+
 def test_filesystem_example_policy():
     rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "filesystem.yaml"
     p = server.Policy(rules)
