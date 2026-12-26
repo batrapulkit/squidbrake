@@ -1,0 +1,89 @@
+# Example policy for the official MongoDB MCP server (`mongodb-js/mongodb-mcp-server` v3.6.0),
+# wrapped with `connect.py wrap --app mongodb`.
+# Tool names use the `<app>.<tool>` form: `mongodb.list-databases`, `mongodb.find`, `mongodb.drop-database`, ...
+# Checked against the tool list in the `mongodb-js/mongodb-mcp-server` README (v3.6.0). Every pattern
+# starts with `mongodb.`, so this pack never changes what another app's tools do.
+#
+# Listing databases and collections, inspecting schemas/indexes/stats, and running `find`, `count`,
+# `aggregate`, or `explain` run on their own. Inserting, updating, or deleting documents, creating or
+# renaming collections/indexes, exporting data, and managing Atlas resources wait for a person.
+# Dropping a database or collection is blocked outright.
+#
+# Note: in MongoDB, an aggregation pipeline with `$out` or `$merge` can write to a collection unless
+# the MCP server is started with `--readOnly`. If your server allows writes and you want aggregation
+# pipelines reviewed too, move `mongodb.aggregate` and `mongodb.aggregate-db` out of `allow-mongodb-reads`.
+default: review
+default_reason: MongoDB changes require approval
+
+rules:
+  - id: block-mongodb-drops
+    action: deny
+    reason: Dropping a MongoDB database, collection, or Atlas deployment is not allowed
+    match:
+      name:
+        - "mongodb.drop-database"
+        - "mongodb.drop-collection"
+        - "mongodb.atlas-streams-teardown"
+        - "mongodb.atlas-local-delete-deployment"
+        - "mongodb.*drop*database*"
+        - "mongodb.*drop*collection*"
+
+  - id: allow-mongodb-reads
+    action: allow
+    reason: Read-only MongoDB query or metadata inspection
+    match:
+      name:
+        - "mongodb.list-databases"
+        - "mongodb.list-collections"
+        - "mongodb.find"
+        - "mongodb.count"
+        - "mongodb.aggregate"
+        - "mongodb.aggregate-db"
+        - "mongodb.collection-indexes"
+        - "mongodb.collection-schema"
+        - "mongodb.collection-storage-size"
+        - "mongodb.db-stats"
+        - "mongodb.explain"
+        - "mongodb.mongodb-logs"
+        - "mongodb.list-connections"
+        - "mongodb.list-knowledge-sources"
+        - "mongodb.search-knowledge"
+        - "mongodb.atlas-get-cluster-logs"
+        - "mongodb.atlas-get-metrics"
+        - "mongodb.atlas-get-performance-advisor"
+        - "mongodb.atlas-streams-discover"
+        - "mongodb.atlas-local-list-deployments"
+
+  - id: review-mongodb-document-writes
+    action: review
+    reason: Inserting, updating, or deleting MongoDB documents changes stored data and requires approval
+    match:
+      name:
+        - "mongodb.insert-many"
+        - "mongodb.update-many"
+        - "mongodb.delete-many"
+
+  - id: review-mongodb-schema-and-indexes
+    action: review
+    reason: Creating, renaming, or changing MongoDB collections and indexes requires approval
+    match:
+      name:
+        - "mongodb.create-collection"
+        - "mongodb.create-index"
+        - "mongodb.drop-index"
+        - "mongodb.rename-collection"
+
+  - id: review-mongodb-atlas-and-export
+    action: review
+    reason: Exporting MongoDB data or managing connections and Atlas clusters, users, or access lists requires approval
+    match:
+      name:
+        - "mongodb.export"
+        - "mongodb.connect"
+        - "mongodb.disconnect"
+        - "mongodb.atlas-connect-cluster"
+        - "mongodb.atlas-create-*"
+        - "mongodb.atlas-upgrade-cluster"
+        - "mongodb.atlas-streams-manage"
+        - "mongodb.atlas-local-create-deployment"
+        - "mongodb.atlas-local-connect-deployment"

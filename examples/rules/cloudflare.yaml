@@ -1,0 +1,98 @@
+# Example policy for Cloudflare's official MCP servers (`cloudflare/mcp-server-cloudflare`
+# commit a21972e — `apps/workers-bindings` v0.6.0 and `apps/dns-analytics`, plus the unified
+# Cloudflare API MCP server `cloudflare/mcp`), wrapped with `connect.py wrap --app cloudflare`.
+# Tool names use the `<app>.<tool>` form: `cloudflare.zones_list`, `cloudflare.kv_namespace_delete`, ...
+# Every pattern starts with `cloudflare.`, so this pack never changes what another app's tools do.
+#
+# Listing and reading zones, DNS settings/reports, Workers, KV namespaces, R2 buckets, D1 databases,
+# and Hyperdrive configs run on their own. Creating or editing DNS records, deploying Workers, writing
+# to KV/R2/D1, or running arbitrary API code via `execute` waits for a person. Deleting zones, DNS
+# records, Workers, KV namespaces, R2 buckets, D1 databases, or Hyperdrive configs is blocked outright.
+default: review
+default_reason: Cloudflare changes require approval
+
+rules:
+  - id: block-cloudflare-deletes
+    action: deny
+    reason: Deleting Cloudflare zones, DNS records, Workers, KV namespaces, R2 buckets, D1 databases, or Hyperdrive configs is not allowed
+    match:
+      name:
+        - "cloudflare.kv_namespace_delete"
+        - "cloudflare.r2_bucket_delete"
+        - "cloudflare.d1_database_delete"
+        - "cloudflare.hyperdrive_config_delete"
+        - "cloudflare.*delete*zone*"
+        - "cloudflare.*delete*dns*"
+        - "cloudflare.*delete*worker*"
+        - "cloudflare.*kv*delete*"
+        - "cloudflare.*r2*delete*"
+        - "cloudflare.*delete*"
+
+  - id: allow-cloudflare-reads
+    action: allow
+    reason: Read-only Cloudflare inspection or listing
+    match:
+      name:
+        - "cloudflare.accounts_list"
+        - "cloudflare.zones_list"
+        - "cloudflare.dns_report"
+        - "cloudflare.dns_records_list"
+        - "cloudflare.show_account_dns_settings"
+        - "cloudflare.show_zone_dns_settings"
+        - "cloudflare.workers_list"
+        - "cloudflare.workers_get_worker"
+        - "cloudflare.workers_get_worker_code"
+        - "cloudflare.kv_namespaces_list"
+        - "cloudflare.kv_namespace_get"
+        - "cloudflare.kv_get"
+        - "cloudflare.r2_buckets_list"
+        - "cloudflare.r2_bucket_get"
+        - "cloudflare.r2_list"
+        - "cloudflare.d1_databases_list"
+        - "cloudflare.d1_database_get"
+        - "cloudflare.hyperdrive_configs_list"
+        - "cloudflare.hyperdrive_config_get"
+        - "cloudflare.search"
+        - "cloudflare.docs"
+        - "cloudflare.whoami"
+
+  - id: review-cloudflare-dns
+    action: review
+    reason: Creating or changing a Cloudflare DNS record affects live traffic routing and requires approval
+    match:
+      name:
+        - "cloudflare.*dns*create*"
+        - "cloudflare.*dns*update*"
+        - "cloudflare.*dns*edit*"
+        - "cloudflare.*dns*put*"
+        - "cloudflare.*create*dns*"
+        - "cloudflare.*update*dns*"
+
+  - id: review-cloudflare-workers-and-execute
+    action: review
+    reason: Deploying a Cloudflare Worker or running API code via execute changes live production behavior and requires approval
+    match:
+      name:
+        - "cloudflare.*worker*deploy*"
+        - "cloudflare.*worker*put*"
+        - "cloudflare.*worker*update*"
+        - "cloudflare.*deploy*worker*"
+        - "cloudflare.execute"
+
+  - id: review-cloudflare-storage
+    action: review
+    reason: Creating or writing to Cloudflare KV, R2, D1, or Hyperdrive modifies stored data or bindings and requires approval
+    match:
+      name:
+        - "cloudflare.kv_namespace_create"
+        - "cloudflare.kv_namespace_update"
+        - "cloudflare.kv_put"
+        - "cloudflare.r2_bucket_create"
+        - "cloudflare.r2_put"
+        - "cloudflare.d1_database_create"
+        - "cloudflare.d1_database_query"
+        - "cloudflare.hyperdrive_config_create"
+        - "cloudflare.hyperdrive_config_edit"
+        - "cloudflare.*kv*put*"
+        - "cloudflare.*r2*put*"
+        - "cloudflare.*r2*upload*"

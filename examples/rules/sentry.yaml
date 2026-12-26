@@ -1,0 +1,135 @@
+# Example policy for Sentry's official MCP server (`getsentry/sentry-mcp`, `@sentry/mcp-server` 4.10.0-dev.0),
+# wrapped with `connect.py wrap --app sentry`.
+# Tool names use the `<app>.<tool>` form: `sentry.search_issues`, `sentry.update_issue`, ...
+# Checked against `packages/mcp-core/src/tools/catalog/index.ts` and `packages/mcp-core/src/tools/index.ts`
+# in `getsentry/sentry-mcp`. Every pattern starts with `sentry.`, so this pack never changes what
+# another app's tools do.
+#
+# Reading issues, events, releases, traces, logs, monitors, and projects runs on its own. Triaging or
+# commenting on an issue, changing projects/alerts/monitors, or calling the generic `execute_sentry_tool`
+# wrapper waits for a person. Deleting issues, projects, releases, alerts, dashboards, or monitors is
+# blocked outright.
+default: review
+default_reason: Sentry changes require approval
+
+rules:
+  - id: block-sentry-deletes
+    action: deny
+    reason: Deleting Sentry issues, projects, releases, alerts, dashboards, or monitors is not allowed
+    match:
+      name:
+        - "sentry.delete_alert_rule"
+        - "sentry.delete_dashboard"
+        - "sentry.delete_metric_monitor"
+        - "sentry.delete_uptime_monitor"
+        - "sentry.delete_monitor_environment"
+        - "sentry.delete_attribute_context"
+        - "sentry.*delete*issue*"
+        - "sentry.*delete*project*"
+        - "sentry.*delete*release*"
+        - "sentry.*delete*"
+
+  - id: allow-sentry-reads
+    action: allow
+    reason: Read-only Sentry inspection or search
+    match:
+      name:
+        - "sentry.whoami"
+        - "sentry.get_sentry_mcp_info"
+        - "sentry.search_sentry_tools"
+        - "sentry.find_organizations"
+        - "sentry.find_teams"
+        - "sentry.find_project_members"
+        - "sentry.find_projects"
+        - "sentry.find_releases"
+        - "sentry.get_release_details"
+        - "sentry.find_dashboards"
+        - "sentry.get_dashboard_details"
+        - "sentry.get_explore_saved_query"
+        - "sentry.find_monitors"
+        - "sentry.get_monitor_details"
+        - "sentry.find_uptime_monitors"
+        - "sentry.get_uptime_monitor_details"
+        - "sentry.find_metric_monitors"
+        - "sentry.get_metric_monitor_details"
+        - "sentry.find_alert_rules"
+        - "sentry.get_alert_rule"
+        - "sentry.get_alert_options"
+        - "sentry.get_issue_details"
+        - "sentry.get_event_stacktrace"
+        - "sentry.get_issue_activity"
+        - "sentry.get_issue_breadcrumbs"
+        - "sentry.get_issue_user_reports"
+        - "sentry.get_issue_tag_values"
+        - "sentry.get_trace_details"
+        - "sentry.get_span_details"
+        - "sentry.get_replay_details"
+        - "sentry.get_event_attachment"
+        - "sentry.search_attributes"
+        - "sentry.search_errors"
+        - "sentry.search_logs"
+        - "sentry.search_traces"
+        - "sentry.search_metrics"
+        - "sentry.search_profiles"
+        - "sentry.search_replays"
+        - "sentry.search_events"
+        - "sentry.render_sentry_chart"
+        - "sentry.render_issue_chart"
+        - "sentry.find_dsns"
+        - "sentry.analyze_issue_with_seer"
+        - "sentry.search_docs"
+        - "sentry.get_doc"
+        - "sentry.search_issues"
+        - "sentry.find_related_issues"
+        - "sentry.search_issue_events"
+        - "sentry.find_dropped_events"
+        - "sentry.get_transaction_profile"
+        - "sentry.get_profile_details"
+        - "sentry.get_sentry_resource"
+        - "sentry.get_snapshot"
+        - "sentry.get_snapshot_image"
+        - "sentry.get_latest_base_snapshot"
+        - "sentry.get_agent_conversation_details"
+        - "sentry.search_agent_conversations"
+        - "sentry.search_agent_names"
+        - "sentry.find_inbox_items"
+
+  - id: review-sentry-issue-triage
+    action: review
+    reason: Resolving, assigning, linking, or commenting on a Sentry issue changes team triage state and requires approval
+    match:
+      name:
+        - "sentry.update_issue"
+        - "sentry.add_issue_note"
+        - "sentry.link_issue"
+        - "sentry.unlink_issue"
+        - "sentry.*resolve*issue*"
+        - "sentry.*assign*issue*"
+
+  - id: review-sentry-releases-and-config
+    action: review
+    reason: Creating releases or changing Sentry projects, teams, DSNs, alerts, monitors, or dashboards requires approval
+    match:
+      name:
+        - "sentry.create_project"
+        - "sentry.update_project"
+        - "sentry.create_team"
+        - "sentry.add_team_to_project"
+        - "sentry.remove_team_from_project"
+        - "sentry.create_dsn"
+        - "sentry.update_dsn"
+        - "sentry.*create*release*"
+        - "sentry.create_alert_rule"
+        - "sentry.update_alert_rule"
+        - "sentry.create_monitor"
+        - "sentry.create_metric_monitor"
+        - "sentry.update_metric_monitor"
+        - "sentry.create_uptime_monitor"
+        - "sentry.update_uptime_monitor"
+        - "sentry.create_dashboard"
+        - "sentry.update_dashboard"
+        - "sentry.create_explore_saved_query"
+        - "sentry.update_explore_saved_query"
+        - "sentry.update_attribute"
+        - "sentry.approve_snapshot"
+        - "sentry.execute_sentry_tool"
