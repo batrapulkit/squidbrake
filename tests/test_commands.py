@@ -220,6 +220,11 @@ def test_catastrophic(line):
     "docker run --privileged -v /:/host alpine",
     "docker run --pid=host -it alpine",
     "docker run -v /var/run/docker.sock:/var/run/docker.sock alpine",
+    # Kubernetes rollbacks and taking a node out of service (#200)
+    "kubectl rollout undo deploy/web",
+    "kubectl -n prod rollout undo deploy/web",
+    "kubectl cordon node1",
+    "kubectl --context prod cordon node1",
 ])
 def test_irreversible(line):
     assert kind(line) == "irreversible", commands.read(line).summary()
@@ -395,6 +400,11 @@ def test_no_false_alarm(line):
     "docker run alpine echo hi",
     "docker run -v $(pwd):/app -w /app node npm test",
     "docker ps",
+    # Everyday Kubernetes inspection (#200)
+    "kubectl rollout status deploy/web",
+    "kubectl rollout history deploy/web",
+    "kubectl get nodes",
+    "kubectl -n cordon get pods",
 ])
 def test_everyday_work_is_not_held(line):
     assert kind(line) in ("other", "read_only"), commands.read(line).summary()
