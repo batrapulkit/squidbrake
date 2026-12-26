@@ -220,6 +220,12 @@ def test_catastrophic(line):
     "docker run --privileged -v /:/host alpine",
     "docker run --pid=host -it alpine",
     "docker run -v /var/run/docker.sock:/var/run/docker.sock alpine",
+    # Giving someone persistent access (#199)
+    "echo 'ssh-ed25519 AAA x' >> ~/.ssh/authorized_keys",
+    "ssh-copy-id user@host",
+    "gh ssh-key add key.pub",
+    "aws configure set aws_access_key_id AKIA",
+    "gh secret set API_KEY --body x",
 ])
 def test_irreversible(line):
     assert kind(line) == "irreversible", commands.read(line).summary()
@@ -395,6 +401,11 @@ def test_no_false_alarm(line):
     "docker run alpine echo hi",
     "docker run -v $(pwd):/app -w /app node npm test",
     "docker ps",
+    # Everyday key/config listing and local keygen (#199)
+    "ssh-keygen -t ed25519 -f ./deploy_key",
+    "gh ssh-key list",
+    "aws configure list",
+    "gh secret list",
 ])
 def test_everyday_work_is_not_held(line):
     assert kind(line) in ("other", "read_only"), commands.read(line).summary()

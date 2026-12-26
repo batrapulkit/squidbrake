@@ -1034,6 +1034,8 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
             cmd.kind, cmd.why = "irreversible", "takes the latest deployment down (railway down)"
         elif prog == "aws" and verbs[:2] == ["iam", "create-access-key"]:
             cmd.kind, cmd.why = "irreversible", "creates a new long-lived AWS access key that keeps working after this session"
+        elif prog == "aws" and verbs[:2] == ["configure", "set"]:
+            cmd.kind, cmd.why = "irreversible", "writes AWS CLI configuration or credentials (aws configure set)"
         elif verbs[1:2] == ["mv"] and verbs[:1] in (["s3"], ["storage"]) or (prog == "gsutil" and verbs[:1] == ["mv"]):
             cmd.kind, cmd.why = "rename", f"moves cloud files, deleting them where they were ({' '.join(words[:4])})"
         elif any(v in ("sync", "rsync") for v in verbs[:3]) and any(
@@ -1130,6 +1132,12 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
         if gh_lower[:2] == ["repo", "rename"]:
             cmd.kind, cmd.why = "rename", "renames a GitHub repository (links and clones that use the old name break)"
             return [cmd], []
+        if gh_lower[:2] == ["ssh-key", "add"]:
+            cmd.kind, cmd.why = "irreversible", "adds an SSH key to your GitHub account (gh ssh-key add)"
+            return [cmd], []
+        if gh_lower[:2] == ["secret", "set"]:
+            cmd.kind, cmd.why = "irreversible", "writes a GitHub secret (gh secret set)"
+            return [cmd], []
 
     # ---- publishing and machine state
     why = None
@@ -1186,6 +1194,13 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
         return [cmd], []
     if (why := _local_account_change(prog, lower)):
         cmd.kind, cmd.why = "irreversible", why
+        return [cmd], []
+    if prog == "ssh-copy-id":
+        cmd.kind, cmd.why = "irreversible", "adds an SSH key to a remote account so it can log in later (ssh-copy-id)"
+        return [cmd], []
+    if any(re.search(r"(^|[\\/])authorized_keys$", t.strip("'\""), re.I) for t in _redirected(words)) \
+            or (prog == "tee" and any(re.search(r"(^|[\\/])authorized_keys$", t.strip("'\""), re.I) for t in _positional(words))):
+        cmd.kind, cmd.why = "irreversible", "lets a new key log in to this account (authorized_keys)"
         return [cmd], []
     if prog == "truncate" or prog in ("clear-content", "clc") or (prog == "mv" and any(w in ("/dev/null", "nul") for w in lower[1:])) \
             or (prog == "cp" and lower[1:2] == ["/dev/null"] and len(_positional(words)) == 2):
