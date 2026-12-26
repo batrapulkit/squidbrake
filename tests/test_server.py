@@ -1279,6 +1279,50 @@ def test_gdrive_example_policy():
     assert decide("gdrive_other.search")[0] == "review"
 
 
+def test_sentry_example_policy():
+    rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "sentry.yaml"
+    p = server.Policy(rules)
+
+    def decide(name):
+        return p.evaluate(kind="mcp", name=name, source=None, client="test", session_id=None, input={})
+
+    for name in (
+        "sentry.find_organizations",
+        "sentry.find_projects",
+        "sentry.find_releases",
+        "sentry.search_issues",
+        "sentry.search_issue_events",
+        "sentry.get_issue_details",
+        "sentry.get_release_details",
+    ):
+        assert decide(name)[0] == "allow", name
+
+    for name in (
+        "sentry.update_issue",
+        "sentry.add_issue_note",
+        "sentry.resolve_issue",
+        "sentry.assign_issue",
+        "sentry.create_release",
+        "sentry.create_project",
+        "sentry.execute_sentry_tool",
+    ):
+        assert decide(name)[0] == "review", name
+
+    for name in (
+        "sentry.delete_alert_rule",
+        "sentry.delete_dashboard",
+        "sentry.delete_issue",
+        "sentry.delete_project",
+        "sentry.delete_release",
+    ):
+        assert decide(name)[0] == "deny", name
+
+    # A tool this pack does not list waits for a person, and other apps' tools are not touched by it.
+    assert decide("sentry.some_future_tool")[0] == "review"
+    assert decide("github.delete_project")[0] == "review"
+    assert decide("sentry_other.search_issues")[0] == "review"
+
+
 def test_filesystem_example_policy():
     rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "filesystem.yaml"
     p = server.Policy(rules)
