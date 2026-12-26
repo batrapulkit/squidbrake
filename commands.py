@@ -1011,9 +1011,20 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
                 c.why = f"{c.why}, on {where}"
         return [cmd, *inner], hidden
     if prog in ("kubectl", "oc", "k"):
-        sub = [w for w in lower[1:] if not w.startswith("-")][:3]      # may include a flag's value (-n prod)
+        kubectl_value_flags = {"-n", "--namespace", "--context", "--kubeconfig", "--cluster", "--user", "-s", "--server"}
+        sub, i = [], 1
+        while i < len(lower) and len(sub) < 3:
+            w = lower[i]
+            if w.startswith("-"):
+                i += 2 if w in kubectl_value_flags and i + 1 < len(lower) else 1
+                continue
+            sub.append(w); i += 1
         if any(w in ("delete", "drain") for w in sub) or ("scale" in sub and "--replicas=0" in lower):
             cmd.kind, cmd.why = "irreversible", f"deletes or drains Kubernetes resources ({' '.join(words[:4])})"
+        elif sub[:2] == ["rollout", "undo"]:
+            cmd.kind, cmd.why = "irreversible", f"rolls the deployment back to an earlier version ({prog} rollout undo)"
+        elif sub[:1] == ["cordon"]:
+            cmd.kind, cmd.why = "irreversible", f"stops a Kubernetes node from taking new workloads ({prog} {' '.join(sub[:2])})"
         return [cmd], []
     if prog == "helm" and any(w in ("uninstall", "delete", "del", "un") for w in lower[1:2]):
         cmd.kind, cmd.why = "irreversible", f"uninstalls a Helm release ({' '.join(words[:3])})"
