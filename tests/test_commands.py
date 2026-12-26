@@ -220,6 +220,12 @@ def test_catastrophic(line):
     "docker run --privileged -v /:/host alpine",
     "docker run --pid=host -it alpine",
     "docker run -v /var/run/docker.sock:/var/run/docker.sock alpine",
+    # Sending money or crypto from the command line (#198)
+    "cast send 0xabc --value 1ether --private-key $PK",
+    "solana transfer 9xQ 10",
+    "bitcoin-cli sendtoaddress bc1q 0.5",
+    "stripe refunds create --charge ch_1",
+    "stripe payouts create --amount 1000 --currency usd",
 ])
 def test_irreversible(line):
     assert kind(line) == "irreversible", commands.read(line).summary()
@@ -395,6 +401,13 @@ def test_no_false_alarm(line):
     "docker run alpine echo hi",
     "docker run -v $(pwd):/app -w /app node npm test",
     "docker ps",
+    # Read-only balance and payment inspection (#198)
+    "cast balance 0xabc",
+    'cast call 0xabc "balanceOf(address)" 0xdef',
+    "solana balance",
+    "bitcoin-cli getbalance",
+    "stripe charges list",
+    "stripe customers list",
 ])
 def test_everyday_work_is_not_held(line):
     assert kind(line) in ("other", "read_only"), commands.read(line).summary()

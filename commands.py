@@ -223,6 +223,12 @@ SQL_RENAME = re.compile(r"\b(alter\s+(table|database|schema|view|index)\s+[\w.\"
                         r"\.renameCollection\s*\(|\brename\b\s+\S+\s+\S+\s*$)", re.I)
 REDIS_DELETE = {"del", "unlink", "hdel", "srem", "zrem", "lrem", "xdel", "getdel"}
 HTTP_CLIS = {"curl", "wget", "http", "https", "xh", "httpie", "invoke-webrequest", "iwr", "invoke-restmethod", "irm"}
+MONEY_OUT_CLIS: dict[str, tuple[tuple[str, ...], ...]] = {
+    "cast": (("send",),),
+    "solana": (("transfer",),),
+    "bitcoin-cli": (("sendtoaddress",), ("sendmany",), ("send",)),
+    "stripe": (("refunds", "create"), ("payouts", "create"), ("transfers", "create")),
+}
 DNS_CLIS = {"ping", "ping6", "nslookup", "dig", "host", "resolve-dnsname"}
 DNS_SUBST = re.compile(r"\$\([^\)]+\)|`[^`]+`|\$env:[A-Za-z0-9_]+|\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]+\}")
 ENCODED_DNS_LABEL = re.compile(r"^(?=.*\d)(?=.*[A-Za-z])[A-Za-z0-9_]{20,}$")   # hex/base64: letters and digits, no hyphens (long ordinary names have them)
@@ -1076,6 +1082,14 @@ def classify(words: list[str], raw: str = "", depth: int = 0) -> tuple[list[Comm
         method = method or next((w[2:].upper() for w in words[1:] if re.match(r"^-X[A-Za-z]+$", w)), "")
         if method == "DELETE" or API_DELETE.search(text):
             cmd.kind, cmd.why = "irreversible", f"sends an API request that deletes something ({' '.join(words[:3])[:80]})"
+        return [cmd], []
+
+    if prog in MONEY_OUT_CLIS:
+        sub = [w for w in lower[1:] if not w.startswith("-")][:2]
+        for verbs in MONEY_OUT_CLIS[prog]:
+            if tuple(sub[:len(verbs)]) == verbs:
+                cmd.kind, cmd.why = "irreversible", f"sends money out ({prog} {' '.join(verbs)})"
+                break
         return [cmd], []
 
     # ---- DNS lookups that carry data out (CVE-2025-55284 DNS exfiltration)
