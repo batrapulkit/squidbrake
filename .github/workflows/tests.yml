@@ -76,3 +76,92 @@ jobs:
           curl -sf -X POST http://127.0.0.1:8099/v1/events -H 'Content-Type: application/json' \
             -d '{"name":"Bash","input":{"command":"rm -rf ~/"}}' | tee /tmp/out.json
           grep -q '"decision":"deny"' /tmp/out.json
+
+  doctor-spaces:
+    # install into a venv path with spaces and run connect + doctor with HOME/USERPROFILE in a path with spaces (#79)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install in a path with spaces and run doctor --quick
+        shell: python
+        run: |
+          import os, subprocess, sys, tempfile, time, urllib.request
+          from pathlib import Path
+
+          repo = Path.cwd()
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              venv_dir = root / "Rahul Kumar venv"
+              home_dir = root / "Rahul Kumar"
+              (home_dir / ".claude").mkdir(parents=True, exist_ok=True)
+
+              subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+              bin_dir = venv_dir / ("Scripts" if os.name == "nt" else "bin")
+              pip = bin_dir / ("pip.exe" if os.name == "nt" else "pip")
+              sb = bin_dir / ("squidbrake.exe" if os.name == "nt" else "squidbrake")
+              subprocess.run([str(pip), "install", str(repo)], check=True)
+
+              env = os.environ.copy()
+              env["HOME"] = str(home_dir)
+              env["USERPROFILE"] = str(home_dir)
+              env["SQUIDBRAKE_HOME"] = str(home_dir / "squidbrake home")
+              env["SQUIDBRAKE_NO_UPDATE_CHECK"] = "1"
+              env["DO_NOT_TRACK"] = "1"
+              env["GATEWAY_AUTH"] = "off"
+              env["PYTHONUTF8"] = "1"
+
+              port = 8098
+              url = f"http://127.0.0.1:{port}"
+              proc = subprocess.Popen(
+                  [str(sb), "run", "--port", str(port), "--no-browser"],
+                  cwd=str(home_dir),
+                  env=env,
+              )
+              try:
+                  for _ in range(60):
+                      try:
+                          with urllib.request.urlopen(f"{url}/health", timeout=2) as r:
+                              if r.status == 200:
+                                  break
+                      except Exception:
+                          time.sleep(0.5)
+                  else:
+                      raise SystemExit("gateway did not become healthy in time")
+
+                  subprocess.run(
+                      [str(sb), "connect", "all", "--yes", "--url", url],
+                      cwd=str(home_dir),
+                      env=env,
+                      check=True,
+                  )
+                  subprocess.run(
+                      [str(sb), "integrity", "accept"],
+                      cwd=str(home_dir),
+                      env=env,
+                      check=True,
+                  )
+                  doc = subprocess.run(
+                      [str(sb), "doctor", "--quick"],
+                      cwd=str(home_dir),
+                      env=env,
+                      capture_output=True,
+                      text=True,
+                  )
+                  output = (doc.stdout or "") + (doc.stderr or "")
+                  print(output)
+                  if doc.returncode != 0 or "[X]" in output:
+                      raise SystemExit(f"doctor --quick failed (rc={doc.returncode})")
+                  if "claude-code: connected" not in output:
+                      raise SystemExit("expected claude-code hook check to pass in doctor output")
+              finally:
+                  proc.terminate()
+                  try:
+                      proc.wait(timeout=10)
+                  except subprocess.TimeoutExpired:
+                      proc.kill()
