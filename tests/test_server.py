@@ -1279,6 +1279,53 @@ def test_gdrive_example_policy():
     assert decide("gdrive_other.search")[0] == "review"
 
 
+def test_cloudflare_example_policy():
+    rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "cloudflare.yaml"
+    p = server.Policy(rules)
+
+    def decide(name):
+        return p.evaluate(kind="mcp", name=name, source=None, client="test", session_id=None, input={})
+
+    for name in (
+        "cloudflare.zones_list",
+        "cloudflare.dns_report",
+        "cloudflare.workers_list",
+        "cloudflare.workers_get_worker",
+        "cloudflare.kv_namespaces_list",
+        "cloudflare.r2_buckets_list",
+        "cloudflare.d1_databases_list",
+        "cloudflare.search",
+    ):
+        assert decide(name)[0] == "allow", name
+
+    for name in (
+        "cloudflare.dns_record_create",
+        "cloudflare.update_dns_record",
+        "cloudflare.worker_deploy",
+        "cloudflare.kv_namespace_create",
+        "cloudflare.kv_put",
+        "cloudflare.r2_bucket_create",
+        "cloudflare.r2_put",
+        "cloudflare.execute",
+    ):
+        assert decide(name)[0] == "review", name
+
+    for name in (
+        "cloudflare.delete_zone",
+        "cloudflare.delete_dns_record",
+        "cloudflare.worker_delete",
+        "cloudflare.kv_namespace_delete",
+        "cloudflare.r2_bucket_delete",
+        "cloudflare.d1_database_delete",
+    ):
+        assert decide(name)[0] == "deny", name
+
+    # A tool this pack does not list waits for a person, and other apps' tools are not touched by it.
+    assert decide("cloudflare.some_future_tool")[0] == "review"
+    assert decide("github.r2_bucket_delete")[0] == "review"
+    assert decide("cloudflare_other.zones_list")[0] == "review"
+
+
 def test_filesystem_example_policy():
     rules = Path(__file__).resolve().parents[1] / "examples" / "rules" / "filesystem.yaml"
     p = server.Policy(rules)
